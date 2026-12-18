@@ -199,21 +199,17 @@ def test_missing_callable_docstring_private_skipped():
     assert diagnostics == ()
 
 
-def test_missing_callable_docstring_private_opted_in_no_fire():
-    """PRIVATE callable fires when include_private_helpers is True."""
-    # MissingCallableDocstring only fires for PUBLIC visibility regardless of option
-    # — private helpers are simply not flagged even with include_private_helpers=True
-    # because the rule guards on target.visibility is Visibility.PUBLIC at the end.
+@pytest.mark.parametrize("visibility", [Visibility.INTERNAL, Visibility.PRIVATE])
+def test_missing_callable_docstring_private_opted_in_fires(visibility):
+    """A callable that is not public fires when include_private_helpers is True."""
     rule = MissingCallableDocstring()
     target = make_target(
         kind=TargetKind.FUNCTION,
-        visibility=Visibility.PRIVATE,
+        visibility=visibility,
         docstring=None,
     )
     diagnostics = rule.evaluate(target, make_context({"include_private_helpers": True}, rule=rule))
-    # include_private_helpers=True only removes the early-exit guard; the final
-    # check still requires PUBLIC visibility for the rule to fire.
-    assert diagnostics == ()
+    assert [d.message for d in diagnostics] == ["Missing docstring in private callable."]
 
 
 def test_missing_callable_docstring_test_target_skipped():

@@ -254,9 +254,10 @@ class MissingCallableDocstring:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
-        """Report a public callable without a docstring.
+        """Report a callable without a docstring.
 
-        A test is not reported, unless the option ``include_test_functions`` is set.
+        A test is reported only with the option ``include_test_functions``, and a callable that is
+        not public only with the option ``include_private_helpers``.
         """
         if target.docstring is not None:
             return ()
@@ -265,15 +266,12 @@ class MissingCallableDocstring:
         if not include_test and target.is_test_target:
             return ()
 
-        include_private = context.policy.options["include_private_helpers"]
-        if not include_private and target.visibility is not Visibility.PUBLIC:
+        is_public = target.visibility is Visibility.PUBLIC
+        if not is_public and not context.policy.options["include_private_helpers"]:
             return ()
 
-        if target.visibility is Visibility.PUBLIC:
-            return (
-                make_diagnostic(self, target, context, "Missing docstring in public callable."),
-            )
-        return ()
+        scope = "public" if is_public else "private"
+        return (make_diagnostic(self, target, context, f"Missing docstring in {scope} callable."),)
 
 
 # ---------------------------------------------------------------------------
