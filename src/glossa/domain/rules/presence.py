@@ -105,14 +105,12 @@ def _make_missing_section_rule(
         def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
             if target.docstring is None or target.signature is None:
                 return ()
-            if (
-                target.is_test_target
-                and not context.policy.options.get(_INCLUDE_TEST_FUNCTIONS_OPTION, False)
+            if target.is_test_target and not context.policy.options.get(
+                _INCLUDE_TEST_FUNCTIONS_OPTION, False
             ):
                 return ()
-            if (
-                target.visibility is not Visibility.PUBLIC
-                and not context.policy.options.get(_NON_PUBLIC_HELPERS_OPTION, False)
+            if target.visibility is not Visibility.PUBLIC and not context.policy.options.get(
+                _NON_PUBLIC_HELPERS_OPTION, False
             ):
                 return ()
             if not signature_predicate(target.signature):
@@ -158,19 +156,18 @@ def _make_missing_fact_section_rule(
         def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
             if target.docstring is None:
                 return ()
-            if (
-                target.is_test_target
-                and not context.policy.options.get(_INCLUDE_TEST_FUNCTIONS_OPTION, False)
+            if target.is_test_target and not context.policy.options.get(
+                _INCLUDE_TEST_FUNCTIONS_OPTION, False
             ):
                 return ()
-            if (
-                target.visibility is not Visibility.PUBLIC
-                and not context.policy.options.get(_NON_PUBLIC_HELPERS_OPTION, False)
+            if target.visibility is not Visibility.PUBLIC and not context.policy.options.get(
+                _NON_PUBLIC_HELPERS_OPTION, False
             ):
                 return ()
             facts = fact_accessor(target)
             relevant = [
-                f for f in facts
+                f
+                for f in facts
                 if f.confidence is confidence_filter
                 and not (
                     exclude_evidence is not None
@@ -254,7 +251,9 @@ class MissingCallableDocstring:
             return ()
 
         if target.visibility is Visibility.PUBLIC:
-            return (make_diagnostic(self, target, context, "Missing docstring in public callable."),)
+            return (
+                make_diagnostic(self, target, context, "Missing docstring in public callable."),
+            )
         return ()
 
 
@@ -281,14 +280,12 @@ class MissingParametersSection:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
-        if (
-            target.is_test_target
-            and not context.policy.options.get(_INCLUDE_TEST_FUNCTIONS_OPTION, False)
+        if target.is_test_target and not context.policy.options.get(
+            _INCLUDE_TEST_FUNCTIONS_OPTION, False
         ):
             return ()
-        if (
-            target.visibility is not Visibility.PUBLIC
-            and not context.policy.options.get(_NON_PUBLIC_HELPERS_OPTION, False)
+        if target.visibility is not Visibility.PUBLIC and not context.policy.options.get(
+            _NON_PUBLIC_HELPERS_OPTION, False
         ):
             return ()
 
@@ -298,10 +295,14 @@ class MissingParametersSection:
         if init_params_on_class(target):
             return ()
 
-        if target.docstring is None or not target.docstring.has_typed_section(TypedSectionKind.PARAMETERS):
+        if target.docstring is None or not target.docstring.has_typed_section(
+            TypedSectionKind.PARAMETERS
+        ):
             return (
                 make_diagnostic(
-                    self, target, context,
+                    self,
+                    target,
+                    context,
                     "Missing Parameters section for documentable parameters.",
                 ),
             )
@@ -388,9 +389,7 @@ class MissingModuleInventory:
         default_severity=Severity.CONVENTION,
         applies_to=frozenset({TargetKind.MODULE}),
         fixable=True,
-        option_schema=(
-            RuleOptionDescriptor("inventory_threshold", 3, validate_positive_int),
-        ),
+        option_schema=(RuleOptionDescriptor("inventory_threshold", 3, validate_positive_int),),
     )
 
     def evaluate(
@@ -402,14 +401,10 @@ class MissingModuleInventory:
         threshold = cast(int, context.policy.options["inventory_threshold"])
 
         public_classes = sum(
-            1
-            for sym in target.module_symbols
-            if sym.kind == "class" and sym.is_public
+            1 for sym in target.module_symbols if sym.kind == "class" and sym.is_public
         )
         public_functions = sum(
-            1
-            for sym in target.module_symbols
-            if sym.kind == "function" and sym.is_public
+            1 for sym in target.module_symbols if sym.kind == "function" and sym.is_public
         )
 
         if target.docstring is None:
@@ -422,7 +417,9 @@ class MissingModuleInventory:
         ):
             diagnostics.append(
                 make_diagnostic(
-                    self, target, context,
+                    self,
+                    target,
+                    context,
                     "Missing Classes inventory section in module docstring.",
                 )
             )
@@ -432,7 +429,9 @@ class MissingModuleInventory:
         ):
             diagnostics.append(
                 make_diagnostic(
-                    self, target, context,
+                    self,
+                    target,
+                    context,
                     "Missing Functions inventory section in module docstring.",
                 )
             )
@@ -467,19 +466,15 @@ class MissingAttributesSection:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
-        if (
-            target.is_test_target
-            and not context.policy.options[_INCLUDE_TEST_FUNCTIONS_OPTION]
-        ):
+        if target.is_test_target and not context.policy.options[_INCLUDE_TEST_FUNCTIONS_OPTION]:
             return ()
         if (
             target.visibility is not Visibility.PUBLIC
             and not context.policy.options[_NON_PUBLIC_HELPERS_OPTION]
         ):
             return ()
-        if (
-            not context.policy.options["dataclass_requires_attributes"]
-            and any(_is_dataclass_decorator(dec) for dec in target.decorators)
+        if not context.policy.options["dataclass_requires_attributes"] and any(
+            _is_dataclass_decorator(dec) for dec in target.decorators
         ):
             return ()
 
@@ -487,10 +482,14 @@ class MissingAttributesSection:
         if not public_attrs:
             return ()
 
-        if target.docstring is None or not target.docstring.has_typed_section(TypedSectionKind.ATTRIBUTES):
+        if target.docstring is None or not target.docstring.has_typed_section(
+            TypedSectionKind.ATTRIBUTES
+        ):
             return (
                 make_diagnostic(
-                    self, target, context,
+                    self,
+                    target,
+                    context,
                     "Missing Attributes section for public class attributes.",
                 ),
             )
@@ -536,7 +535,9 @@ class ParamsInInitNotClass:
         if constructor_has_params_section and not class_has_params_section:
             return (
                 make_diagnostic(
-                    self, target, context,
+                    self,
+                    target,
+                    context,
                     "Constructor parameters are documented in __init__ "
                     "instead of the class docstring.",
                 ),
@@ -567,18 +568,17 @@ class MissingDeprecationDirective:
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
 
-        has_deprecated_decorator = any(
-            "deprecated" in dec.lower() for dec in target.decorators
-        )
+        has_deprecated_decorator = any("deprecated" in dec.lower() for dec in target.decorators)
         if not has_deprecated_decorator:
             return ()
 
         if target.docstring is None or target.docstring.deprecation is None:
             return (
                 make_diagnostic(
-                    self, target, context,
-                    "Deprecated public API is missing a deprecation directive "
-                    "in its docstring.",
+                    self,
+                    target,
+                    context,
+                    "Deprecated public API is missing a deprecation directive " "in its docstring.",
                 ),
             )
         return ()

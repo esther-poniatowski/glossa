@@ -101,10 +101,12 @@ def analyze_file(
             ):
                 continue
 
-            diagnostics.extend(rule.evaluate(
-                lint_target,
-                RuleContext(policy=policy, section_order=config.rules.section_order),
-            ))
+            diagnostics.extend(
+                rule.evaluate(
+                    lint_target,
+                    RuleContext(policy=policy, section_order=config.rules.section_order),
+                )
+            )
 
         analyzed_targets.append(
             AnalyzedTarget(

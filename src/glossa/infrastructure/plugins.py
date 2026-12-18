@@ -18,7 +18,5 @@ class EntryPointPluginLoader:
                 provider = provider_cls()
                 providers.append(provider)
             except Exception as exc:
-                raise PluginLoadError(
-                    f"Failed to load plugin {ep.name!r}: {exc}"
-                ) from exc
+                raise PluginLoadError(f"Failed to load plugin {ep.name!r}: {exc}") from exc
         return tuple(providers)

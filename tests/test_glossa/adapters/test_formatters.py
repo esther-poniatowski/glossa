@@ -16,17 +16,20 @@ from glossa.domain.contracts import (
 )
 from glossa.adapters.formatters import format_json, format_text
 
-
 # ---------------------------------------------------------------------------
 # Fixtures / helpers
 # ---------------------------------------------------------------------------
 
 
-def _source_ref(source_id: str = "src/foo.py", symbol_path: tuple[str, ...] = ("MyClass",)) -> SourceRef:
+def _source_ref(
+    source_id: str = "src/foo.py", symbol_path: tuple[str, ...] = ("MyClass",)
+) -> SourceRef:
     return SourceRef(source_id=source_id, symbol_path=symbol_path)
 
 
-def _span(start_line: int = 1, start_col: int = 0, end_line: int = 1, end_col: int = 10) -> TextSpan:
+def _span(
+    start_line: int = 1, start_col: int = 0, end_line: int = 1, end_col: int = 10
+) -> TextSpan:
     return TextSpan(
         start=TextPosition(line=start_line, column=start_col),
         end=TextPosition(line=end_line, column=end_col),
@@ -80,7 +83,9 @@ def test_format_text_single() -> None:
         severity=Severity.WARNING,
         span=_span(3, 4, 3, 40),
     )
-    result = format_text([diag], )
+    result = format_text(
+        [diag],
+    )
 
     assert "non-imperative-summary" in result
     assert "One-line docstring should fit on one line." in result
@@ -94,7 +99,9 @@ def test_format_text_fixable() -> None:
         message="Missing docstring in public module.",
         fix=_fix_plan(),
     )
-    result = format_text([diag], )
+    result = format_text(
+        [diag],
+    )
     assert "(fixable)" in result
 
 

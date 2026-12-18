@@ -24,8 +24,12 @@ from glossa.domain.contracts import (
 )
 from glossa.domain.parsing import parse_docstring
 from glossa.domain.rules import RuleContext
-from glossa.domain.rules.anti_patterns import EmptyDocstring, RedundantReturnsNone, RstNoteWarningDirective, TrivialDunderDocstring
-
+from glossa.domain.rules.anti_patterns import (
+    EmptyDocstring,
+    RedundantReturnsNone,
+    RstNoteWarningDirective,
+    TrivialDunderDocstring,
+)
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -82,9 +86,7 @@ def make_context(options=None, *, rule=None):
         resolved = {d.key: d.default for d in rule.metadata.option_schema}
     if options:
         resolved.update(options)
-    return RuleContext(
-        policy=RulePolicy(enabled=True, severity=Severity.WARNING, options=resolved)
-    )
+    return RuleContext(policy=RulePolicy(enabled=True, severity=Severity.WARNING, options=resolved))
 
 
 def parsed(text: str):
@@ -198,13 +200,7 @@ def _make_returning_sig() -> SignatureFacts:
 
 def test_redundant_returns_none_void_fires():
     """Void function with Returns section listing None fires."""
-    doc_text = (
-        "Do something.\n\n"
-        "Returns\n"
-        "-------\n"
-        "None\n"
-        "    Nothing.\n"
-    )
+    doc_text = "Do something.\n\n" "Returns\n" "-------\n" "None\n" "    Nothing.\n"
     target = make_target(
         docstring=parsed(doc_text),
         signature=_make_void_sig(),
@@ -216,13 +212,7 @@ def test_redundant_returns_none_void_fires():
 
 def test_redundant_returns_none_returning_no_fire():
     """Function that returns a value with Returns section does not fire."""
-    doc_text = (
-        "Do something.\n\n"
-        "Returns\n"
-        "-------\n"
-        "int\n"
-        "    The result.\n"
-    )
+    doc_text = "Do something.\n\n" "Returns\n" "-------\n" "int\n" "    The result.\n"
     target = make_target(
         docstring=parsed(doc_text),
         signature=_make_returning_sig(),
@@ -238,11 +228,7 @@ def test_redundant_returns_none_returning_no_fire():
 
 def test_rst_note_warning_directive_note_fires():
     """Docstring with ``.. note::`` directive fires."""
-    doc_text = (
-        "Do something.\n\n"
-        ".. note::\n"
-        "    This is important.\n"
-    )
+    doc_text = "Do something.\n\n" ".. note::\n" "    This is important.\n"
     target = make_target(docstring=parsed(doc_text))
     diagnostics = RstNoteWarningDirective().evaluate(target, make_context())
     assert len(diagnostics) == 1
@@ -251,12 +237,7 @@ def test_rst_note_warning_directive_note_fires():
 
 def test_rst_note_warning_directive_numpy_notes_no_fire():
     """Docstring with a proper NumPy Notes section does not fire."""
-    doc_text = (
-        "Do something.\n\n"
-        "Notes\n"
-        "-----\n"
-        "This is important.\n"
-    )
+    doc_text = "Do something.\n\n" "Notes\n" "-----\n" "This is important.\n"
     target = make_target(docstring=parsed(doc_text))
     diagnostics = RstNoteWarningDirective().evaluate(target, make_context())
     assert diagnostics == ()

@@ -5,12 +5,15 @@ from __future__ import annotations
 from glossa.domain.contracts import LintTarget, ParameterFact, TargetKind
 from glossa.domain.models import TypedSectionKind
 
-
 # Methods that implicitly receive ``cls`` as the first parameter even
 # without an explicit ``@classmethod`` decorator.
-_IMPLICIT_CLS_METHODS: frozenset[str] = frozenset({
-    "__new__", "__init_subclass__", "__class_getitem__",
-})
+_IMPLICIT_CLS_METHODS: frozenset[str] = frozenset(
+    {
+        "__new__",
+        "__init_subclass__",
+        "__class_getitem__",
+    }
+)
 
 
 def _excluded_names(target: LintTarget) -> frozenset[str]:
@@ -64,7 +67,8 @@ def documentable_params(target: LintTarget) -> tuple[ParameterFact, ...]:
 
 
 def _filter_params(
-    params: tuple[ParameterFact, ...], target: LintTarget,
+    params: tuple[ParameterFact, ...],
+    target: LintTarget,
 ) -> tuple[ParameterFact, ...]:
     excluded = _excluded_names(target)
     return tuple(p for p in params if p.name not in excluded)
@@ -74,10 +78,7 @@ def _sig_param_names(target: LintTarget) -> frozenset[str]:
     if target.signature is None:
         return frozenset()
     excluded = _excluded_names(target)
-    return frozenset(
-        p.name for p in target.signature.parameters
-        if p.name not in excluded
-    )
+    return frozenset(p.name for p in target.signature.parameters if p.name not in excluded)
 
 
 def _constructor_param_names(target: LintTarget) -> frozenset[str]:
@@ -86,8 +87,7 @@ def _constructor_param_names(target: LintTarget) -> frozenset[str]:
         return frozenset()
     # Exclude ``self`` (for __init__) and ``cls`` (for __new__).
     return frozenset(
-        p.name for p in constructor.signature.parameters
-        if p.name not in ("self", "cls")
+        p.name for p in constructor.signature.parameters if p.name not in ("self", "cls")
     )
 
 

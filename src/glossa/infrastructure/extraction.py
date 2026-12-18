@@ -24,7 +24,6 @@ from glossa.domain.contracts import (
 )
 from glossa.errors import ExtractionError
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -107,7 +106,7 @@ def _extract_docstring(
     match = _QUOTE_RE.search(raw_literal)
     if match:
         prefix = match.group(1)
-        matched_quote = match.group(0)[len(prefix):]
+        matched_quote = match.group(0)[len(prefix) :]
         # Normalise to triple-quote form.
         if matched_quote in ('"""', "'''"):
             quote = matched_quote
@@ -191,9 +190,7 @@ def _extract_signature(
             )
         )
 
-    kw_defaults: dict[int, ast.expr | None] = {
-        i: d for i, d in enumerate(args.kw_defaults)
-    }
+    kw_defaults: dict[int, ast.expr | None] = {i: d for i, d in enumerate(args.kw_defaults)}
     for idx, arg in enumerate(args.kwonlyargs):
         default = _default_str(kw_defaults.get(idx))
         params.append(
@@ -247,10 +244,7 @@ def _has_return_value(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
 
 
 def _has_yield(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
-    return any(
-        isinstance(child, (ast.Yield, ast.YieldFrom))
-        for child in _walk_body_nodes(node)
-    )
+    return any(isinstance(child, (ast.Yield, ast.YieldFrom)) for child in _walk_body_nodes(node))
 
 
 # ---------------------------------------------------------------------------
@@ -337,9 +331,8 @@ def _extract_warnings(
     for child in ast.walk(node):
         if isinstance(child, ast.Call):
             func = child.func
-            is_warn = (
-                (isinstance(func, ast.Attribute) and func.attr == "warn")
-                or (isinstance(func, ast.Name) and func.id == "warn")
+            is_warn = (isinstance(func, ast.Attribute) and func.attr == "warn") or (
+                isinstance(func, ast.Name) and func.id == "warn"
             )
             if is_warn:
                 # Extract warning category (second positional arg or 'category' kwarg).
@@ -351,9 +344,7 @@ def _extract_warnings(
                         if kw.arg == "category":
                             type_name = ast.unparse(kw.value)
                             break
-                facts.append(
-                    WarningFact(type_name=type_name, confidence=Confidence.HIGH)
-                )
+                facts.append(WarningFact(type_name=type_name, confidence=Confidence.HIGH))
     return tuple(facts)
 
 
@@ -385,10 +376,7 @@ def _extract_class_attributes(
 
     # __init__ self.x assignments
     for stmt in class_node.body:
-        if (
-            isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef))
-            and stmt.name == "__init__"
-        ):
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and stmt.name == "__init__":
             for child in ast.walk(stmt):
                 if (
                     isinstance(child, ast.Assign)
@@ -434,7 +422,9 @@ def _extract_class_attributes(
 # ---------------------------------------------------------------------------
 
 
-def _decorator_names(node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef) -> tuple[str, ...]:
+def _decorator_names(
+    node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
+) -> tuple[str, ...]:
     names: list[str] = []
     for dec in node.decorator_list:
         names.append(ast.unparse(dec))
@@ -511,9 +501,7 @@ class ASTExtractor:
         try:
             tree = ast.parse(source_text, filename=source_id)
         except SyntaxError as exc:
-            raise ExtractionError(
-                f"Failed to parse {source_id}: {exc}"
-            ) from exc
+            raise ExtractionError(f"Failed to parse {source_id}: {exc}") from exc
 
         source_lines = source_text.splitlines()
         targets: list[ExtractedTarget] = []
@@ -543,9 +531,7 @@ class ASTExtractor:
         # Walk top-level statements
         for node in tree.body:
             if isinstance(node, ast.ClassDef):
-                targets.extend(
-                    self._extract_class(source_id, source_lines, node, parent_path=())
-                )
+                targets.extend(self._extract_class(source_id, source_lines, node, parent_path=()))
             elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 if _is_overload(node):
                     continue
@@ -671,10 +657,10 @@ class ASTExtractor:
         # implementation idiom, not a public exception contract.
         if "abstractmethod" in decorators:
             exceptions = tuple(
-                e for e in exceptions
+                e
+                for e in exceptions
                 if not (
-                    e.evidence is ExceptionEvidence.RAISE
-                    and e.type_name == "NotImplementedError"
+                    e.evidence is ExceptionEvidence.RAISE and e.type_name == "NotImplementedError"
                 )
             )
 

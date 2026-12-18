@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from glossa.domain.fixes import intervals_overlap
 
-
 # ---------------------------------------------------------------------------
 # intervals_overlap
 # ---------------------------------------------------------------------------

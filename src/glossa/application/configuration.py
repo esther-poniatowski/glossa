@@ -10,7 +10,6 @@ from typing import Mapping, Sequence, cast
 from glossa.domain.contracts import Severity
 from glossa.errors import ConfigurationError
 
-
 DEFAULT_PATHS: tuple[str, ...] = ("src",)
 
 DEFAULT_RULE_SELECT = ("presence", "prose", "structure", "typed-entries", "anti-patterns")
@@ -100,9 +99,7 @@ def resolve_config(raw: Mapping[str, object]) -> GlossaConfig:
     severity_overrides_raw = _mapping(
         rules_raw.get("severity_overrides", {}), "rules.severity_overrides"
     )
-    per_file_ignores_raw = _mapping(
-        rules_raw.get("per_file_ignores", {}), "rules.per_file_ignores"
-    )
+    per_file_ignores_raw = _mapping(rules_raw.get("per_file_ignores", {}), "rules.per_file_ignores")
     rule_options_raw = _mapping(rules_raw.get("rule_options", {}), "rules.rule_options")
 
     rules = RuleSelection(
@@ -156,7 +153,10 @@ def resolve_config(raw: Mapping[str, object]) -> GlossaConfig:
 
     fix = FixPolicy(
         enabled=_bool(fix_raw.get("enabled", True), "fix.enabled"),
-        apply=cast(FixApplyMode, _enum_member(FixApplyMode, fix_raw.get("apply", FixApplyMode.SAFE.value), "fix.apply")),
+        apply=cast(
+            FixApplyMode,
+            _enum_member(FixApplyMode, fix_raw.get("apply", FixApplyMode.SAFE.value), "fix.apply"),
+        ),
         validate_after_apply=_bool(
             fix_raw.get("validate_after_apply", True),
             "fix.validate_after_apply",
@@ -164,11 +164,14 @@ def resolve_config(raw: Mapping[str, object]) -> GlossaConfig:
     )
 
     output = OutputOptions(
-        format=cast(OutputFormat, _enum_member(
+        format=cast(
             OutputFormat,
-            output_raw.get("format", OutputFormat.TEXT.value),
-            "output.format",
-        )),
+            _enum_member(
+                OutputFormat,
+                output_raw.get("format", OutputFormat.TEXT.value),
+                "output.format",
+            ),
+        ),
         color=_bool(output_raw.get("color", True), "output.color"),
         show_source=_bool(output_raw.get("show_source", True), "output.show_source"),
     )

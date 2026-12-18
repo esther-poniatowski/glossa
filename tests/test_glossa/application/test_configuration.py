@@ -32,7 +32,9 @@ def test_resolve_config_stores_rule_options_raw() -> None:
     )
     assert config.rules.rule_options["missing-callable-docstring"]["include_test_functions"] is True
     # raw list preserved — coercion to tuple occurs in _resolve_options via validator
-    assert config.rules.rule_options["examples-in-non-entry-module"]["api_entry_modules"] == ["src/**"]
+    assert config.rules.rule_options["examples-in-non-entry-module"]["api_entry_modules"] == [
+        "src/**"
+    ]
 
 
 def test_resolve_config_builds_typed_values() -> None:

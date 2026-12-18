@@ -50,7 +50,9 @@ class EmptyDocstring:
 
         return (
             make_diagnostic(
-                self, target, context,
+                self,
+                target,
+                context,
                 "Docstring body is empty or contains only whitespace.",
             ),
         )
@@ -131,7 +133,9 @@ class TrivialDunderDocstring:
 
         return (
             make_diagnostic(
-                self, target, context,
+                self,
+                target,
+                context,
                 f"Docstring for '{method_name}' trivially restates the method name.",
                 span=summary.span,
             ),
@@ -171,8 +175,7 @@ class RedundantReturnsNone:
             return ()
 
         has_non_none = any(
-            (entry.type_text or "").strip().lower() != "none"
-            for entry in section.entries
+            (entry.type_text or "").strip().lower() != "none" for entry in section.entries
         )
         if has_non_none:
             return ()
@@ -192,7 +195,9 @@ class RedundantReturnsNone:
 
         return (
             make_diagnostic(
-                self, target, context,
+                self,
+                target,
+                context,
                 "Returns section documents 'None' but the callable does not return a value.",
                 span=section.span,
                 fix=fix,
@@ -218,9 +223,7 @@ class RstNoteWarningDirective:
     metadata = RuleMetadata(
         name="rst-note-warning-directive",
         group=_GROUP,
-        description=(
-            "Prose uses a RST note/warning directive; use a NumPy-style section instead."
-        ),
+        description=("Prose uses a RST note/warning directive; use a NumPy-style section instead."),
         default_severity=Severity.CONVENTION,
         applies_to=ALL_TARGET_KINDS,
         fixable=False,
@@ -236,7 +239,9 @@ class RstNoteWarningDirective:
 
         return tuple(
             make_diagnostic(
-                self, target, context,
+                self,
+                target,
+                context,
                 f"Use a NumPy-style '{_DIRECTIVE_TO_SECTION.get(d, d.capitalize())}' section instead of "
                 f"the RST '.. {d}::' directive.",
             )

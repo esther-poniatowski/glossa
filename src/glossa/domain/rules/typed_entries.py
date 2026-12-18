@@ -59,13 +59,13 @@ def _types_match(
 
     def _normalize_optional(t: str) -> str:
         if t.startswith("Optional[") and t.endswith("]"):
-            inner = t[len("Optional["):-1].strip()
+            inner = t[len("Optional[") : -1].strip()
             return f"{inner} | None"
         return t
 
     def _normalize_union(t: str) -> str:
         if t.startswith("Union[") and t.endswith("]"):
-            inner = t[len("Union["):-1]
+            inner = t[len("Union[") : -1]
             # Split on top-level commas, respecting bracket nesting.
             parts: list[str] = []
             depth = 0
@@ -202,16 +202,22 @@ def _check_mismatched_types(
     for entry, annotation in entries_with_annotation:
         if entry.type_text is None:
             continue
-        if _types_match(entry.type_text, annotation, default_text=entry.default_text, class_name=class_name):
+        if _types_match(
+            entry.type_text, annotation, default_text=entry.default_text, class_name=class_name
+        ):
             continue
         if entry.name is not None:
-            desc = f"Replace type '{entry.type_text}' with '{annotation}' for parameter '{entry.name}'"
+            desc = (
+                f"Replace type '{entry.type_text}' with '{annotation}' for parameter '{entry.name}'"
+            )
         else:
             desc = f"Replace type '{entry.type_text}' with '{annotation}'"
         fix = _make_entry_fix(target, entry, annotation, desc, affected_rules)
         diagnostics.append(
             make_diagnostic(
-                rule, target, context,
+                rule,
+                target,
+                context,
                 message_fn(entry, annotation),
                 span=entry.span,
                 fix=fix,
@@ -248,10 +254,7 @@ def _param_entries_with_annotation(target: LintTarget) -> list[tuple[TypedEntry,
     return result if result else None
 
 
-_GENERATOR_RE = re.compile(
-    r"^(?:collections\.abc\.)?"
-    r"(?:Async)?(?:Generator|Iterator)\[(.+)\]$"
-)
+_GENERATOR_RE = re.compile(r"^(?:collections\.abc\.)?" r"(?:Async)?(?:Generator|Iterator)\[(.+)\]$")
 
 
 def _extract_yield_type(annotation: str) -> str:
@@ -319,7 +322,9 @@ class MissingParamType:
         if pairs is None:
             return ()
         return _check_missing_types(
-            self, target, context,
+            self,
+            target,
+            context,
             section_kind=TypedSectionKind.PARAMETERS,
             entries_with_annotation=pairs,
             message="Parameter is missing a type in the docstring",
@@ -349,11 +354,12 @@ class ParamTypeMismatch:
         if pairs is None:
             return ()
         return _check_mismatched_types(
-            self, target, context,
+            self,
+            target,
+            context,
             entries_with_annotation=pairs,
             message_fn=lambda e, a: (
-                f"Parameter '{e.name}' type '{e.type_text}'"
-                f" does not match annotation '{a}'"
+                f"Parameter '{e.name}' type '{e.type_text}'" f" does not match annotation '{a}'"
             ),
             affected_rules=("param-type-mismatch",),
         )
@@ -381,7 +387,9 @@ class MissingReturnType:
         if pairs is None:
             return ()
         return _check_missing_types(
-            self, target, context,
+            self,
+            target,
+            context,
             section_kind=TypedSectionKind.RETURNS,
             entries_with_annotation=pairs,
             message="Returns section entry is missing a type",
@@ -411,7 +419,9 @@ class ReturnTypeMismatch:
         if pairs is None:
             return ()
         return _check_mismatched_types(
-            self, target, context,
+            self,
+            target,
+            context,
             entries_with_annotation=pairs,
             message_fn=lambda e, a: (
                 f"Returns entry type '{e.type_text}' does not match annotation '{a}'"
@@ -442,13 +452,17 @@ class YieldTypeMismatch:
         if pairs is None:
             return ()
         return _check_missing_types(
-            self, target, context,
+            self,
+            target,
+            context,
             section_kind=TypedSectionKind.YIELDS,
             entries_with_annotation=pairs,
             message="Yields section entry is missing a type",
             affected_rules=("yield-type-mismatch",),
         ) + _check_mismatched_types(
-            self, target, context,
+            self,
+            target,
+            context,
             entries_with_annotation=pairs,
             message_fn=lambda e, a: (
                 f"Yields entry type '{e.type_text}' does not match annotation '{a}'"
@@ -495,7 +509,9 @@ class MissingAttributeType:
             return ()
 
         return _check_missing_types(
-            self, target, context,
+            self,
+            target,
+            context,
             section_kind=TypedSectionKind.ATTRIBUTES,
             entries_with_annotation=pairs,
             message="Attribute is missing a type in the docstring",

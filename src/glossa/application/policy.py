@@ -59,7 +59,9 @@ def resolve_rule_policy(
         if matches_rule(rule_metadata, ignored):
             return RulePolicy(
                 enabled=False,
-                severity=_resolve_severity(rule_name, rules.severity_overrides, rule_metadata.default_severity),
+                severity=_resolve_severity(
+                    rule_name, rules.severity_overrides, rule_metadata.default_severity
+                ),
                 options=options,
             )
 
@@ -73,7 +75,9 @@ def resolve_rule_policy(
                 break
 
     enabled = selected and not per_file_disabled
-    severity = _resolve_severity(rule_name, rules.severity_overrides, rule_metadata.default_severity)
+    severity = _resolve_severity(
+        rule_name, rules.severity_overrides, rule_metadata.default_severity
+    )
 
     return RulePolicy(enabled=enabled, severity=severity, options=options)
 
@@ -122,12 +126,12 @@ def parse_inline_suppression(
     if comment_start == -1:
         return None
 
-    comment_body = line[comment_start + 1:].strip()
+    comment_body = line[comment_start + 1 :].strip()
 
     if not comment_body.startswith(directive_prefix):
         return None
 
-    names_str = comment_body[len(directive_prefix):]
+    names_str = comment_body[len(directive_prefix) :]
     names = tuple(name.strip() for name in names_str.split(",") if name.strip())
 
     return names if names else None

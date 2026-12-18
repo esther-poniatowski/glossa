@@ -7,7 +7,6 @@ import pytest
 from glossa.domain.contracts import TargetKind, Visibility
 from glossa.infrastructure.extraction import ASTExtractor
 
-
 # ---------------------------------------------------------------------------
 # Fixture
 # ---------------------------------------------------------------------------
@@ -32,7 +31,9 @@ def _target_by_path(targets, *path: str):
     for t in targets:
         if t.ref.symbol_path == path:
             return t
-    raise KeyError(f"No target with symbol_path={path!r}. Available: {[t.ref.symbol_path for t in targets]}")
+    raise KeyError(
+        f"No target with symbol_path={path!r}. Available: {[t.ref.symbol_path for t in targets]}"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -74,11 +75,7 @@ def test_extract_class(extractor: ASTExtractor) -> None:
 
 def test_extract_method(extractor: ASTExtractor) -> None:
     """A method inside a class is extracted as a METHOD target."""
-    source = (
-        "class Calc:\n"
-        "    def add(self, x: int, y: int) -> int:\n"
-        "        return x + y\n"
-    )
+    source = "class Calc:\n" "    def add(self, x: int, y: int) -> int:\n" "        return x + y\n"
     targets = _extract(extractor, source)
 
     method = _target_by_path(targets, "Calc", "add")
@@ -185,11 +182,7 @@ def test_extract_empty_file(extractor: ASTExtractor) -> None:
 
 def test_extract_nested_class(extractor: ASTExtractor) -> None:
     """A class nested inside another class is extracted with the full symbol_path."""
-    source = (
-        "class Outer:\n"
-        "    class Inner:\n"
-        "        pass\n"
-    )
+    source = "class Outer:\n" "    class Inner:\n" "        pass\n"
     targets = _extract(extractor, source)
 
     inner = _target_by_path(targets, "Outer", "Inner")

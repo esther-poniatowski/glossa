@@ -33,7 +33,8 @@ class FileDiscovery:
             elif target.is_dir():
                 for root, dirs, files in os.walk(target):
                     dirs[:] = sorted(
-                        d for d in dirs
+                        d
+                        for d in dirs
                         if not self._is_excluded(
                             self._make_source_id(Path(root, d)) + "/",
                             exclude,
@@ -51,4 +52,5 @@ class FileDiscovery:
     @staticmethod
     def _is_excluded(rel_path: str, patterns: Sequence[str]) -> bool:
         import fnmatch
+
         return any(fnmatch.fnmatch(rel_path, p) for p in patterns)

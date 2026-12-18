@@ -48,9 +48,7 @@ def _docstring_param_names(target: LintTarget) -> frozenset[str]:
     if params_section is None:
         return frozenset()
     return frozenset(
-        entry.name.lstrip("*")
-        for entry in params_section.entries
-        if entry.name is not None
+        entry.name.lstrip("*") for entry in params_section.entries if entry.name is not None
     )
 
 
@@ -102,7 +100,9 @@ class MalformedUnderline:
             if malformed:
                 diagnostics.append(
                     make_diagnostic(
-                        self, target, context,
+                        self,
+                        target,
+                        context,
                         f"Section '{title}' has a malformed underline: "
                         f"expected {expected_len} dashes, "
                         f"got {underline_stripped!r}",
@@ -155,7 +155,9 @@ class SectionOrder:
             if idx < prev_idx:
                 diagnostics.append(
                     make_diagnostic(
-                        self, target, context,
+                        self,
+                        target,
+                        context,
                         f"Section '{section.section_title}' appears out of canonical NumPy order",
                         span=section.span,
                     )
@@ -207,7 +209,9 @@ class UndocumentedParameter:
         for name in sorted(missing):
             diagnostics.append(
                 make_diagnostic(
-                    self, target, context,
+                    self,
+                    target,
+                    context,
                     f"Parameter '{name}' is in the signature but missing from the docstring",
                 )
             )
@@ -245,7 +249,9 @@ class ExtraneousParameter:
         for name in sorted(extra):
             diagnostics.append(
                 make_diagnostic(
-                    self, target, context,
+                    self,
+                    target,
+                    context,
                     f"Parameter '{name}' appears in the docstring but not in the signature",
                 )
             )
@@ -286,7 +292,9 @@ class MalformedDeprecation:
         if deprecation.version is None:
             diagnostics.append(
                 make_diagnostic(
-                    self, target, context,
+                    self,
+                    target,
+                    context,
                     "Deprecation directive is missing a version",
                     span=deprecation.span,
                 )
@@ -294,13 +302,14 @@ class MalformedDeprecation:
 
         has_sections = len(target.docstring.sections) > 0
         extended_non_empty = any(
-            line.strip()
-            for line in target.docstring.extended_description_lines
+            line.strip() for line in target.docstring.extended_description_lines
         )
         if has_sections and extended_non_empty:
             diagnostics.append(
                 make_diagnostic(
-                    self, target, context,
+                    self,
+                    target,
+                    context,
                     "Deprecation directive should appear immediately after the "
                     "summary, before the extended description and sections",
                     span=deprecation.span,
@@ -314,10 +323,20 @@ class MalformedDeprecation:
 # rst-directive-instead-of-section
 # ---------------------------------------------------------------------------
 
-_RST_DIRECTIVE_SECTION_DIRECTIVES = frozenset({
-    "seealso", "see-also", "admonition",
-    "attention", "caution", "danger", "error", "hint", "important", "tip",
-})
+_RST_DIRECTIVE_SECTION_DIRECTIVES = frozenset(
+    {
+        "seealso",
+        "see-also",
+        "admonition",
+        "attention",
+        "caution",
+        "danger",
+        "error",
+        "hint",
+        "important",
+        "tip",
+    }
+)
 
 
 class RstDirectiveInsteadOfSection:
@@ -346,9 +365,10 @@ class RstDirectiveInsteadOfSection:
 
         return tuple(
             make_diagnostic(
-                self, target, context,
-                f"RST directive found where a NumPy section should be used: "
-                f"'.. {directive}::'",
+                self,
+                target,
+                context,
+                f"RST directive found where a NumPy section should be used: " f"'.. {directive}::'",
             )
             for directive in found
         )
@@ -369,9 +389,7 @@ class ExamplesInNonEntryModule:
         default_severity=Severity.CONVENTION,
         applies_to=frozenset({TargetKind.MODULE}),
         fixable=False,
-        option_schema=(
-            RuleOptionDescriptor("api_entry_modules", (), validate_string_tuple),
-        ),
+        option_schema=(RuleOptionDescriptor("api_entry_modules", (), validate_string_tuple),),
     )
 
     def evaluate(
@@ -389,13 +407,12 @@ class ExamplesInNonEntryModule:
 
         diagnostics: list[Diagnostic] = []
         for section in target.docstring.sections:
-            if (
-                isinstance(section, ProseSection)
-                and section.kind is ProseSectionKind.EXAMPLES
-            ):
+            if isinstance(section, ProseSection) and section.kind is ProseSectionKind.EXAMPLES:
                 diagnostics.append(
                     make_diagnostic(
-                        self, target, context,
+                        self,
+                        target,
+                        context,
                         "Module docstring contains an Examples section but this "
                         "module is not configured as an API entry point",
                         span=section.span,

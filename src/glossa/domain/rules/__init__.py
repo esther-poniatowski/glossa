@@ -49,8 +49,7 @@ class Rule(Protocol):
         self,
         target: LintTarget,
         context: RuleContext,
-    ) -> tuple[Diagnostic, ...]:
-        ...
+    ) -> tuple[Diagnostic, ...]: ...
 
 
 # ---------------------------------------------------------------------------

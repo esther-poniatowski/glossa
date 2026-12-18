@@ -73,9 +73,7 @@ _ALL_KNOWN_TITLES = (
 _UNDERLINE_RE = re.compile(r"^\s*-{3,}\s*$")
 
 # Pattern for ``.. deprecated:: <version>``
-_DEPRECATED_RE = re.compile(
-    r"^\.\.\s+deprecated::\s*(?P<version>\S+)?\s*$", re.IGNORECASE
-)
+_DEPRECATED_RE = re.compile(r"^\.\.\s+deprecated::\s*(?P<version>\S+)?\s*$", re.IGNORECASE)
 
 # Pattern for typed entry header name: ``name`` or ``*name`` or ``**name``
 _ENTRY_NAME_RE = re.compile(r"^(?P<name>\*{0,2}\w+)\s*$")
@@ -108,9 +106,11 @@ def _split_type_default(text: str) -> tuple[str, str | None]:
             return text[:i].strip(), text[i + 1 :].strip()
     return text.strip(), None
 
+
 # ---------------------------------------------------------------------------
 # Section parse function type
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True)
 class SectionParseContext:
@@ -283,7 +283,7 @@ def _parse_typed_entries(
                 type_text, default_text = _split_type_default(m.group("rest"))
             elif _ENTRY_NAME_RE.match(header):
                 name = header.strip()
-            elif (m_typed := _MULTI_NAME_TYPED_RE.match(header)):
+            elif m_typed := _MULTI_NAME_TYPED_RE.match(header):
                 # Comma-separated names with shared type: ``axis1, axis2 : int``.
                 abs_start = body_start_idx + block_start
                 abs_end = abs_start + len(block_lines)
@@ -368,9 +368,7 @@ def _parse_inventory_items(
         abs_end = abs_start + len(block_lines)
         span = _span_of_lines(all_lines, abs_start, abs_end)
 
-        items.append(
-            InventoryItem(name=name, description_lines=desc_lines, span=span)
-        )
+        items.append(InventoryItem(name=name, description_lines=desc_lines, span=span))
 
     return tuple(items)
 
@@ -399,9 +397,7 @@ def _parse_see_also_items(
         abs_end = abs_start + len(block_lines)
         span = _span_of_lines(all_lines, abs_start, abs_end)
 
-        items.append(
-            SeeAlsoItem(name=name.strip(), description_lines=desc_lines, span=span)
-        )
+        items.append(SeeAlsoItem(name=name.strip(), description_lines=desc_lines, span=span))
 
     return tuple(items)
 
@@ -551,9 +547,7 @@ def _try_parse_deprecation(
 
     span = _span_of_lines(lines, start_idx, idx)
     return (
-        DeprecationDirective(
-            version=version, body_lines=tuple(body_lines), span=span
-        ),
+        DeprecationDirective(version=version, body_lines=tuple(body_lines), span=span),
         idx,
     )
 
@@ -661,9 +655,7 @@ def parse_docstring(
         summary = Summary(text=summary_text, span=summary_span)
         content_start += 1
     elif content_start < len(lines):
-        issues.append(
-            ParseIssue(kind="no-summary", message="No summary line found", span=None)
-        )
+        issues.append(ParseIssue(kind="no-summary", message="No summary line found", span=None))
 
     while content_start < len(lines) and not lines[content_start].strip():
         content_start += 1
@@ -678,9 +670,7 @@ def parse_docstring(
 
     effective_end = len(lines) - trailing_blank if trailing_blank > 0 else len(lines)
     section_boundaries = _find_section_boundaries(lines[content_start:effective_end])
-    section_boundaries = [
-        (idx + content_start, title) for idx, title in section_boundaries
-    ]
+    section_boundaries = [(idx + content_start, title) for idx, title in section_boundaries]
 
     ext_desc_end = section_boundaries[0][0] if section_boundaries else effective_end
     ext_desc_lines_raw = lines[content_start:ext_desc_end]

@@ -44,7 +44,6 @@ from glossa.domain.rules.presence import (
     ParamsInInitNotClass,
 )
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -261,13 +260,7 @@ def test_missing_parameters_section_fires():
 
 def test_missing_parameters_section_present_no_fire():
     """Function with a Parameters section does not fire."""
-    doc_text = (
-        "Do something.\n\n"
-        "Parameters\n"
-        "----------\n"
-        "x : int\n"
-        "    The value.\n"
-    )
+    doc_text = "Do something.\n\n" "Parameters\n" "----------\n" "x : int\n" "    The value.\n"
     target = make_target(
         kind=TargetKind.FUNCTION,
         docstring=parsed(doc_text),
@@ -327,13 +320,7 @@ def test_missing_returns_section_fires():
 
 def test_missing_returns_section_present_no_fire():
     """Function with a Returns section does not fire."""
-    doc_text = (
-        "Do something.\n\n"
-        "Returns\n"
-        "-------\n"
-        "int\n"
-        "    The result.\n"
-    )
+    doc_text = "Do something.\n\n" "Returns\n" "-------\n" "int\n" "    The result.\n"
     target = make_target(
         kind=TargetKind.FUNCTION,
         docstring=parsed(doc_text),
@@ -373,13 +360,7 @@ def test_missing_yields_section_fires():
 
 def test_missing_yields_section_present_no_fire():
     """Generator with a Yields section does not fire."""
-    doc_text = (
-        "Generate values.\n\n"
-        "Yields\n"
-        "------\n"
-        "int\n"
-        "    Each value.\n"
-    )
+    doc_text = "Generate values.\n\n" "Yields\n" "------\n" "int\n" "    Each value.\n"
     target = make_target(
         kind=TargetKind.FUNCTION,
         docstring=parsed(doc_text),
@@ -396,7 +377,9 @@ def test_missing_yields_section_present_no_fire():
 
 def test_missing_raises_section_fires():
     """High-confidence raise with no Raises section fires."""
-    exc = ExceptionFact(type_name="ValueError", evidence=ExceptionEvidence.RAISE, confidence=Confidence.HIGH)
+    exc = ExceptionFact(
+        type_name="ValueError", evidence=ExceptionEvidence.RAISE, confidence=Confidence.HIGH
+    )
     target = make_target(
         kind=TargetKind.FUNCTION,
         docstring=parsed("Do something."),
@@ -410,13 +393,11 @@ def test_missing_raises_section_fires():
 def test_missing_raises_section_present_no_fire():
     """High-confidence raise with a Raises section does not fire."""
     doc_text = (
-        "Do something.\n\n"
-        "Raises\n"
-        "------\n"
-        "ValueError\n"
-        "    When the input is invalid.\n"
+        "Do something.\n\n" "Raises\n" "------\n" "ValueError\n" "    When the input is invalid.\n"
     )
-    exc = ExceptionFact(type_name="ValueError", evidence=ExceptionEvidence.RAISE, confidence=Confidence.HIGH)
+    exc = ExceptionFact(
+        type_name="ValueError", evidence=ExceptionEvidence.RAISE, confidence=Confidence.HIGH
+    )
     target = make_target(
         kind=TargetKind.FUNCTION,
         docstring=parsed(doc_text),
@@ -428,7 +409,9 @@ def test_missing_raises_section_present_no_fire():
 
 def test_missing_raises_section_low_confidence_no_fire():
     """Low-confidence raise does not trigger the rule."""
-    exc = ExceptionFact(type_name="ValueError", evidence=ExceptionEvidence.RAISE, confidence=Confidence.LOW)
+    exc = ExceptionFact(
+        type_name="ValueError", evidence=ExceptionEvidence.RAISE, confidence=Confidence.LOW
+    )
     target = make_target(
         kind=TargetKind.FUNCTION,
         docstring=parsed("Do something."),
@@ -440,7 +423,9 @@ def test_missing_raises_section_low_confidence_no_fire():
 
 def test_missing_raises_section_reraise_excluded():
     """High-confidence reraise is excluded from checks."""
-    exc = ExceptionFact(type_name="ValueError", evidence=ExceptionEvidence.RERAISE, confidence=Confidence.HIGH)
+    exc = ExceptionFact(
+        type_name="ValueError", evidence=ExceptionEvidence.RERAISE, confidence=Confidence.HIGH
+    )
     target = make_target(
         kind=TargetKind.FUNCTION,
         docstring=parsed("Do something."),
@@ -457,8 +442,7 @@ def test_missing_raises_section_reraise_excluded():
 
 def _make_symbols(n_classes: int = 0, n_functions: int = 0) -> tuple[ModuleSymbolFact, ...]:
     classes = tuple(
-        ModuleSymbolFact(name=f"Class{i}", kind="class", is_public=True)
-        for i in range(n_classes)
+        ModuleSymbolFact(name=f"Class{i}", kind="class", is_public=True) for i in range(n_classes)
     )
     functions = tuple(
         ModuleSymbolFact(name=f"func_{i}", kind="function", is_public=True)

@@ -65,6 +65,4 @@ def _validate_rule_options(config: GlossaConfig, registry: RuleRegistry) -> None
                 except ConfigurationError:
                     raise
                 except Exception as exc:
-                    raise ConfigurationError(
-                        f"Invalid value for {path}: {exc}"
-                    ) from exc
+                    raise ConfigurationError(f"Invalid value for {path}: {exc}") from exc

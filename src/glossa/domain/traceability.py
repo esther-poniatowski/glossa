@@ -15,7 +15,12 @@ TRACEABILITY_MATRIX: tuple[TraceEntry, ...] = (
     TraceEntry(
         guide_clause="1.1 NumPy style required",
         status="enforced",
-        coverage=("malformed-underline", "section-order", "rst-directive-instead-of-section", "rst-note-warning-directive"),
+        coverage=(
+            "malformed-underline",
+            "section-order",
+            "rst-directive-instead-of-section",
+            "rst-note-warning-directive",
+        ),
     ),
     TraceEntry(
         guide_clause="1.2 Imperative mood and impersonal voice",
@@ -25,12 +30,23 @@ TRACEABILITY_MATRIX: tuple[TraceEntry, ...] = (
     TraceEntry(
         guide_clause="1.3 Types in typed sections",
         status="enforced",
-        coverage=("missing-param-type", "param-type-mismatch", "missing-return-type", "return-type-mismatch", "yield-type-mismatch", "missing-attribute-type"),
+        coverage=(
+            "missing-param-type",
+            "param-type-mismatch",
+            "missing-return-type",
+            "return-type-mismatch",
+            "yield-type-mismatch",
+            "missing-attribute-type",
+        ),
     ),
     TraceEntry(
         guide_clause="1.4 Public docstring required",
         status="enforced",
-        coverage=("missing-module-docstring", "missing-class-docstring", "missing-callable-docstring"),
+        coverage=(
+            "missing-module-docstring",
+            "missing-class-docstring",
+            "missing-callable-docstring",
+        ),
     ),
     TraceEntry(
         guide_clause="1.4 Constructor params on class",
@@ -85,7 +101,12 @@ TRACEABILITY_MATRIX: tuple[TraceEntry, ...] = (
     TraceEntry(
         guide_clause="4.2 Returns required",
         status="enforced",
-        coverage=("missing-returns-section", "missing-return-type", "return-type-mismatch", "redundant-returns-none"),
+        coverage=(
+            "missing-returns-section",
+            "missing-return-type",
+            "return-type-mismatch",
+            "redundant-returns-none",
+        ),
     ),
     TraceEntry(
         guide_clause="4.2 Raises for public exceptions",
@@ -188,8 +209,4 @@ def validate_matrix_codes(registered_names: frozenset[str]) -> tuple[str, ...]:
 
 def clause_for_rule(name: str) -> tuple[str, ...]:
     """Return all guide clauses that a given rule name covers."""
-    return tuple(
-        entry.guide_clause
-        for entry in TRACEABILITY_MATRIX
-        if name in entry.coverage
-    )
+    return tuple(entry.guide_clause for entry in TRACEABILITY_MATRIX if name in entry.coverage)

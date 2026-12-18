@@ -29,7 +29,6 @@ from glossa.domain.rules.prose import (
     SecondPersonVoice,
 )
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -117,8 +116,6 @@ def test_non_imperative_summary_gerund_fires():
     assert diagnostics[0].rule == "non-imperative-summary"
 
 
-
-
 # ---------------------------------------------------------------------------
 # MissingPeriod — Terminal period
 # ---------------------------------------------------------------------------
@@ -151,7 +148,6 @@ def test_missing_period_fix_plan():
     assert "Do something." in diag.fix.edits[0].text
 
 
-
 # ---------------------------------------------------------------------------
 # MissingBlankAfterSummary — Blank line after summary
 # ---------------------------------------------------------------------------
@@ -160,12 +156,7 @@ def test_missing_period_fix_plan():
 def test_missing_blank_after_summary_fires():
     """Summary immediately followed by section content (no blank line) fires."""
     # No blank line between summary and the Notes section header.
-    doc_text = (
-        "Do something.\n"
-        "Notes\n"
-        "-----\n"
-        "Some extra detail.\n"
-    )
+    doc_text = "Do something.\n" "Notes\n" "-----\n" "Some extra detail.\n"
     target = make_target(docstring=parsed(doc_text))
     diagnostics = MissingBlankAfterSummary().evaluate(target, make_context())
     assert len(diagnostics) == 1
@@ -174,13 +165,7 @@ def test_missing_blank_after_summary_fires():
 
 def test_missing_blank_after_summary_present_no_fire():
     """Summary followed by a blank line and body does not fire."""
-    doc_text = (
-        "Do something.\n"
-        "\n"
-        "Notes\n"
-        "-----\n"
-        "Some extra detail.\n"
-    )
+    doc_text = "Do something.\n" "\n" "Notes\n" "-----\n" "Some extra detail.\n"
     target = make_target(docstring=parsed(doc_text))
     diagnostics = MissingBlankAfterSummary().evaluate(target, make_context())
     assert diagnostics == ()
@@ -191,7 +176,6 @@ def test_missing_blank_after_summary_summary_only_no_fire():
     target = make_target(docstring=parsed("Do something."))
     diagnostics = MissingBlankAfterSummary().evaluate(target, make_context())
     assert diagnostics == ()
-
 
 
 # ---------------------------------------------------------------------------
@@ -222,7 +206,6 @@ def test_first_person_voice_my_fires():
     assert diagnostics[0].rule == "first-person-voice"
 
 
-
 # ---------------------------------------------------------------------------
 # SecondPersonVoice — Second-person voice
 # ---------------------------------------------------------------------------
@@ -249,7 +232,6 @@ def test_second_person_voice_third_person_no_fire():
     target = make_target(docstring=parsed("Compute the sum."))
     diagnostics = SecondPersonVoice().evaluate(target, make_context())
     assert diagnostics == ()
-
 
 
 # ---------------------------------------------------------------------------

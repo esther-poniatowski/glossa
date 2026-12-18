@@ -6,7 +6,6 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Literal, Protocol, runtime_checkable
 
-
 # ---------------------------------------------------------------------------
 # Lossless Docstring Model
 # ---------------------------------------------------------------------------
@@ -216,9 +215,7 @@ class ParseIssue:
     span: DocstringSpan | None
 
 
-SectionNode = (
-    TypedSection | ProseSection | InventorySection | SeeAlsoSection | UnknownSection
-)
+SectionNode = TypedSection | ProseSection | InventorySection | SeeAlsoSection | UnknownSection
 
 
 @dataclass(frozen=True)

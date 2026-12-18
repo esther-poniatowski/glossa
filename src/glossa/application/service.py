@@ -135,8 +135,7 @@ class GlossaService:
             config=config,
         )
         fix_results = tuple(
-            self._finalize_transformation(t, config, lint_result.files)
-            for t in transformations
+            self._finalize_transformation(t, config, lint_result.files) for t in transformations
         )
         return FixRunResult(
             results=fix_results,
@@ -219,10 +218,7 @@ class GlossaService:
                     validation_passed = False
                     message = f"Edited source no longer analyzes cleanly: {exc}"
                 else:
-                    remaining = {
-                        (d.target.symbol_path, d.rule)
-                        for d in reanalyzed.diagnostics
-                    }
+                    remaining = {(d.target.symbol_path, d.rule) for d in reanalyzed.diagnostics}
                     for plan in transformation.accepted:
                         for rule_name in plan.affected_rules:
                             if (plan.target.symbol_path, rule_name) in remaining:

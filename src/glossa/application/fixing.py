@@ -120,11 +120,7 @@ def apply_fixes(
 
         edited_source = _apply_source_edits(
             analyzed_file.source_text,
-            tuple(
-                source_edit
-                for rplan in accepted
-                for source_edit in rplan.edits
-            ),
+            tuple(source_edit for rplan in accepted for source_edit in rplan.edits),
         )
 
         results.append(
@@ -161,9 +157,7 @@ def _resolve_fix_plan(
     source_edits: list[_SourceEdit] = []
     for edit in plan.edits:
         if edit.span is None:
-            raise ValueError(
-                "Edit is missing an explicit docstring span."
-            )
+            raise ValueError("Edit is missing an explicit docstring span.")
         start = body_start + edit.span.start_offset
         end = body_start + edit.span.end_offset
         source_edits.append(
@@ -222,7 +216,6 @@ def _apply_source_edits(source_text: str, edits: tuple[_SourceEdit, ...]) -> str
         elif edit.kind is EditKind.INSERT:
             result = result[: edit.start_offset] + edit.text + result[edit.start_offset :]
     return result
-
 
 
 def _line_offsets(source_text: str) -> list[int]:

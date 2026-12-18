@@ -79,10 +79,7 @@ class NonImperativeSummary:
     ) -> tuple[Diagnostic, ...]:
         if target.docstring is None:
             return ()
-        if (
-            target.is_test_target
-            and not context.policy.options["include_test_functions"]
-        ):
+        if target.is_test_target and not context.policy.options["include_test_functions"]:
             return ()
         if (
             target.visibility is not Visibility.PUBLIC
@@ -103,8 +100,10 @@ class NonImperativeSummary:
 
         return (
             make_diagnostic(
-                self, target, context,
-                f'Summary line should use imperative voice '
+                self,
+                target,
+                context,
+                f"Summary line should use imperative voice "
                 f'(e.g. "Return \u2026" not "{summary.text.split()[0]} \u2026").',
                 span=summary.span,
             ),
@@ -158,7 +157,9 @@ class MissingPeriod:
 
         return (
             make_diagnostic(
-                self, target, context,
+                self,
+                target,
+                context,
                 "Summary line is missing a terminal period.",
                 span=summary.span,
                 fix=fix,
@@ -232,7 +233,9 @@ class MissingBlankAfterSummary:
 
         return (
             make_diagnostic(
-                self, target, context,
+                self,
+                target,
+                context,
                 "Missing blank line between summary and body.",
                 span=summary.span,
             ),
@@ -309,7 +312,9 @@ class FirstPersonVoice:
 
         return (
             make_diagnostic(
-                self, target, context,
+                self,
+                target,
+                context,
                 f'Avoid first-person voice in docstrings (found "{match.group()}").',
             ),
         )
@@ -348,7 +353,9 @@ class SecondPersonVoice:
 
         return (
             make_diagnostic(
-                self, target, context,
+                self,
+                target,
+                context,
                 f'Avoid second-person voice in docstrings (found "{match.group()}").',
             ),
         )
@@ -400,7 +407,9 @@ class MarkdownInDocstring:
 
         return (
             make_diagnostic(
-                self, target, context,
+                self,
+                target,
+                context,
                 f"Markdown syntax detected in docstring: {found}. Use RST instead.",
             ),
         )

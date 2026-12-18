@@ -24,7 +24,6 @@ from glossa.application.policy import (
 )
 from glossa.domain.rules import RuleMetadata
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
@@ -108,8 +107,16 @@ def test_parse_inline_suppression_none() -> None:
 
 def test_is_rule_suppressed() -> None:
     """Returns True when the rule name is present in the suppressions tuple."""
-    assert is_rule_suppressed("non-imperative-summary", ("non-imperative-summary", "markdown-in-docstring")) is True
-    assert is_rule_suppressed("missing-period", ("non-imperative-summary", "markdown-in-docstring")) is False
+    assert (
+        is_rule_suppressed(
+            "non-imperative-summary", ("non-imperative-summary", "markdown-in-docstring")
+        )
+        is True
+    )
+    assert (
+        is_rule_suppressed("missing-period", ("non-imperative-summary", "markdown-in-docstring"))
+        is False
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -119,6 +126,7 @@ def test_is_rule_suppressed() -> None:
 
 def _stub_metadata(name: str, group: str = "presence") -> RuleMetadata:
     from glossa.domain.contracts import ALL_TARGET_KINDS
+
     return RuleMetadata(
         name=name,
         group=group,
@@ -131,7 +139,9 @@ def _stub_metadata(name: str, group: str = "presence") -> RuleMetadata:
 
 def test_resolve_rule_policy_enabled(base_config: GlossaConfig) -> None:
     """A rule matching a pattern in the select list is enabled."""
-    policy = resolve_rule_policy(_stub_metadata("missing-module-docstring"), "src/foo.py", base_config)
+    policy = resolve_rule_policy(
+        _stub_metadata("missing-module-docstring"), "src/foo.py", base_config
+    )
     assert policy.enabled is True
 
 
@@ -172,9 +182,13 @@ def test_resolve_rule_policy_per_file(base_config: GlossaConfig) -> None:
         parsing=ParsingOptions(section_aliases={}),
     )
     # Matching file: rule should be disabled
-    policy_matching = resolve_rule_policy(_stub_metadata("missing-module-docstring"), "src/legacy/old.py", config)
+    policy_matching = resolve_rule_policy(
+        _stub_metadata("missing-module-docstring"), "src/legacy/old.py", config
+    )
     assert policy_matching.enabled is False
 
     # Non-matching file: rule should remain enabled
-    policy_other = resolve_rule_policy(_stub_metadata("missing-module-docstring"), "src/new/fresh.py", config)
+    policy_other = resolve_rule_policy(
+        _stub_metadata("missing-module-docstring"), "src/new/fresh.py", config
+    )
     assert policy_other.enabled is True

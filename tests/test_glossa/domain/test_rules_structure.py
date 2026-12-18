@@ -32,7 +32,6 @@ from glossa.domain.rules.structure import (
     UndocumentedParameter,
 )
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -111,13 +110,7 @@ def parsed(text: str):
 
 def test_malformed_underline_correct_no_fire():
     """Section with correctly sized dash underline does not fire."""
-    doc_text = (
-        "Do something.\n\n"
-        "Parameters\n"
-        "----------\n"
-        "x : int\n"
-        "    The value.\n"
-    )
+    doc_text = "Do something.\n\n" "Parameters\n" "----------\n" "x : int\n" "    The value.\n"
     target = make_target(docstring=parsed(doc_text))
     diagnostics = MalformedUnderline().evaluate(target, make_context())
     assert diagnostics == ()
@@ -125,13 +118,7 @@ def test_malformed_underline_correct_no_fire():
 
 def test_malformed_underline_wrong_length_fires():
     """Section with wrong underline length fires."""
-    doc_text = (
-        "Do something.\n\n"
-        "Parameters\n"
-        "-----\n"
-        "x : int\n"
-        "    The value.\n"
-    )
+    doc_text = "Do something.\n\n" "Parameters\n" "-----\n" "x : int\n" "    The value.\n"
     target = make_target(docstring=parsed(doc_text))
     diagnostics = MalformedUnderline().evaluate(target, make_context())
     assert len(diagnostics) == 1
@@ -206,13 +193,7 @@ def _make_sig(*names: str) -> SignatureFacts:
 
 def test_undocumented_parameter_all_documented_no_fire():
     """All signature parameters documented in docstring does not fire."""
-    doc_text = (
-        "Do something.\n\n"
-        "Parameters\n"
-        "----------\n"
-        "x : int\n"
-        "    The value.\n"
-    )
+    doc_text = "Do something.\n\n" "Parameters\n" "----------\n" "x : int\n" "    The value.\n"
     target = make_target(
         docstring=parsed(doc_text),
         signature=_make_sig("x"),
@@ -223,13 +204,7 @@ def test_undocumented_parameter_all_documented_no_fire():
 
 def test_undocumented_parameter_missing_fires():
     """Parameter in signature but missing from docstring fires."""
-    doc_text = (
-        "Do something.\n\n"
-        "Parameters\n"
-        "----------\n"
-        "x : int\n"
-        "    The value.\n"
-    )
+    doc_text = "Do something.\n\n" "Parameters\n" "----------\n" "x : int\n" "    The value.\n"
     target = make_target(
         docstring=parsed(doc_text),
         signature=_make_sig("x", "y"),
@@ -271,11 +246,7 @@ def test_extraneous_parameter_fires():
 
 def test_malformed_deprecation_missing_version_fires():
     """Deprecation directive without a version fires."""
-    doc_text = (
-        "Do something.\n\n"
-        ".. deprecated::\n"
-        "    Use something else.\n"
-    )
+    doc_text = "Do something.\n\n" ".. deprecated::\n" "    Use something else.\n"
     target = make_target(docstring=parsed(doc_text))
     diagnostics = MalformedDeprecation().evaluate(target, make_context())
     assert len(diagnostics) == 1
@@ -289,11 +260,7 @@ def test_malformed_deprecation_missing_version_fires():
 
 def test_rst_directive_instead_of_section_hint_fires():
     """An RST ``.. hint::`` directive fires."""
-    doc_text = (
-        "Do something.\n\n"
-        ".. hint::\n"
-        "    This is a hint.\n"
-    )
+    doc_text = "Do something.\n\n" ".. hint::\n" "    This is a hint.\n"
     target = make_target(docstring=parsed(doc_text))
     diagnostics = RstDirectiveInsteadOfSection().evaluate(target, make_context())
     assert len(diagnostics) == 1
@@ -302,12 +269,7 @@ def test_rst_directive_instead_of_section_hint_fires():
 
 def test_rst_directive_instead_of_section_numpy_notes_no_fire():
     """A proper NumPy Notes section does not fire."""
-    doc_text = (
-        "Do something.\n\n"
-        "Notes\n"
-        "-----\n"
-        "This is a note.\n"
-    )
+    doc_text = "Do something.\n\n" "Notes\n" "-----\n" "This is a note.\n"
     target = make_target(docstring=parsed(doc_text))
     diagnostics = RstDirectiveInsteadOfSection().evaluate(target, make_context())
     assert diagnostics == ()

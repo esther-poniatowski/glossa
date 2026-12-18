@@ -155,17 +155,11 @@ class ConfigLoader:
                 with path.open(encoding="utf-8") as fh:
                     data = yaml.safe_load(fh) or {}
                 if not isinstance(data, dict):
-                    raise ConfigurationError(
-                        f"Expected a mapping at the top level of {path}"
-                    )
+                    raise ConfigurationError(f"Expected a mapping at the top level of {path}")
                 return data
             else:
-                raise ConfigurationError(
-                    f"Unsupported configuration file format: {path.suffix!r}"
-                )
+                raise ConfigurationError(f"Unsupported configuration file format: {path.suffix!r}")
         except ConfigurationError:
             raise
         except Exception as exc:
-            raise ConfigurationError(
-                f"Failed to load configuration from {path}: {exc}"
-            ) from exc
+            raise ConfigurationError(f"Failed to load configuration from {path}: {exc}") from exc

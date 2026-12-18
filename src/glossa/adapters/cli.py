@@ -114,9 +114,7 @@ def _interactive() -> bool:
 @app.callback(invoke_without_command=True)
 def main_callback(
     ctx: typer.Context,
-    version: bool = typer.Option(
-        False, "--version", "-v", help="Show the version and exit."
-    ),
+    version: bool = typer.Option(False, "--version", "-v", help="Show the version and exit."),
 ) -> None:
     """Glossa - Python docstring linter for NumPy-style docstrings."""
     if version:
@@ -143,9 +141,7 @@ def lint(
     output_format: Optional[str] = typer.Option(
         None, "--format", help="Output format: text or json."
     ),
-    no_color: bool = typer.Option(
-        False, "--no-color", help="Disable colored output."
-    ),
+    no_color: bool = typer.Option(False, "--no-color", help="Disable colored output."),
 ) -> None:
     """Lint Python source files for docstring issues.
 
@@ -263,4 +259,5 @@ def fix(
 def info() -> None:
     """Display version and platform diagnostics."""
     from glossa import info as get_info
+
     typer.echo(get_info())

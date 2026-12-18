@@ -2,9 +2,16 @@
 
 from glossa.domain.parsing import parse_docstring
 from glossa.domain.models import (
-    TypedSection, TypedSectionKind, ProseSection, ProseSectionKind,
-    InventorySection, InventorySectionKind, SeeAlsoSection, UnknownSection,
-    DeprecationDirective, Summary,
+    TypedSection,
+    TypedSectionKind,
+    ProseSection,
+    ProseSectionKind,
+    InventorySection,
+    InventorySectionKind,
+    SeeAlsoSection,
+    UnknownSection,
+    DeprecationDirective,
+    Summary,
 )
 
 _Q = '"""'
@@ -50,10 +57,7 @@ def test_single_line_summary():
 
 def test_summary_with_extended_description():
     body = (
-        "Do something.\n"
-        "\n"
-        "    This is a longer explanation that spans\n"
-        "    multiple lines."
+        "Do something.\n" "\n" "    This is a longer explanation that spans\n" "    multiple lines."
     )
     result = _parse(body)
     assert result.summary is not None
@@ -377,12 +381,7 @@ def test_multiple_sections():
 
 
 def test_deprecation_directive():
-    body = (
-        "Do something.\n"
-        "\n"
-        "    .. deprecated:: 1.0\n"
-        "        Use new_func instead.\n"
-    )
+    body = "Do something.\n" "\n" "    .. deprecated:: 1.0\n" "        Use new_func instead.\n"
     result = _parse(body)
     assert isinstance(result.deprecation, DeprecationDirective)
     assert result.deprecation.version == "1.0"
@@ -433,7 +432,8 @@ def test_duplicate_sections():
     )
     result = _parse(body)
     param_sections = [
-        s for s in result.sections
+        s
+        for s in result.sections
         if isinstance(s, TypedSection) and s.kind == TypedSectionKind.PARAMETERS
     ]
     assert len(param_sections) == 2
@@ -549,13 +549,7 @@ def test_star_params():
 
 def test_arguments_alias_for_parameters():
     """'Arguments' section should be parsed as Parameters."""
-    doc_text = (
-        "Do something.\n\n"
-        "Arguments\n"
-        "---------\n"
-        "x : int\n"
-        "    The input.\n"
-    )
+    doc_text = "Do something.\n\n" "Arguments\n" "---------\n" "x : int\n" "    The input.\n"
     result = parse_docstring(body=doc_text, quote='"""', string_prefix="", indentation="    ")
     assert result.summary is not None
     params = result.typed_section(TypedSectionKind.PARAMETERS)
@@ -571,11 +565,7 @@ def test_arguments_alias_for_parameters():
 
 def test_rst_title_skipped_in_summary():
     """A leading reST title+underline should be skipped; real summary extracted."""
-    doc_text = (
-        "mymodule.core\n"
-        "=============\n\n"
-        "Core utilities for the framework.\n"
-    )
+    doc_text = "mymodule.core\n" "=============\n\n" "Core utilities for the framework.\n"
     result = parse_docstring(body=doc_text, quote='"""', string_prefix="", indentation="    ")
     assert result.summary is not None
     assert result.summary.text == "Core utilities for the framework."
@@ -588,14 +578,12 @@ def test_rst_title_skipped_in_summary():
 
 def test_section_aliases():
     """Custom section aliases should map to known section kinds."""
-    doc_text = (
-        "Do something.\n\n"
-        "Hint\n"
-        "----\n"
-        "This is a hint.\n"
-    )
+    doc_text = "Do something.\n\n" "Hint\n" "----\n" "This is a hint.\n"
     result = parse_docstring(
-        body=doc_text, quote='"""', string_prefix="", indentation="    ",
+        body=doc_text,
+        quote='"""',
+        string_prefix="",
+        indentation="    ",
         section_aliases={"Hint": "Notes"},
     )
     assert len(result.sections) == 1
@@ -611,12 +599,7 @@ def test_section_aliases():
 
 def test_usage_section():
     """Usage should be recognized as a built-in prose section."""
-    doc_text = (
-        "Do something.\n\n"
-        "Usage\n"
-        "-----\n"
-        "Run the command.\n"
-    )
+    doc_text = "Do something.\n\n" "Usage\n" "-----\n" "Run the command.\n"
     result = parse_docstring(body=doc_text, quote='"""', string_prefix="", indentation="    ")
     assert len(result.sections) == 1
     section = result.sections[0]

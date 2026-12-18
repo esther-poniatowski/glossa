@@ -74,10 +74,10 @@ def test_apply_fixes_updates_docstring_body_without_corrupting_file() -> None:
 
 def test_apply_fixes_does_not_false_conflict_across_multiple_docstrings() -> None:
     source = (
-        'def a():\n'
+        "def a():\n"
         '    """first summary"""\n'
         "    return 1\n\n"
-        'def b():\n'
+        "def b():\n"
         '    """second summary"""\n'
         "    return 2\n"
     )
@@ -96,18 +96,12 @@ def test_apply_fixes_does_not_false_conflict_across_multiple_docstrings() -> Non
     assert len(transformations) == 1
     t = transformations[0]
     assert len(t.accepted) == 2
-    assert not any(
-        rejection.reason is FixRejectionReason.CONFLICT
-        for rejection in t.rejected
-    )
-    assert (
-        t.edited_source
-        == (
-            'def a():\n'
-            '    """first summary."""\n'
-            "    return 1\n\n"
-            'def b():\n'
-            '    """second summary."""\n'
-            "    return 2\n"
-        )
+    assert not any(rejection.reason is FixRejectionReason.CONFLICT for rejection in t.rejected)
+    assert t.edited_source == (
+        "def a():\n"
+        '    """first summary."""\n'
+        "    return 1\n\n"
+        "def b():\n"
+        '    """second summary."""\n'
+        "    return 2\n"
     )

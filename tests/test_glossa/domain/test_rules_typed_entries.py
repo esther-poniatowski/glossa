@@ -24,8 +24,11 @@ from glossa.domain.contracts import (
 )
 from glossa.domain.parsing import parse_docstring
 from glossa.domain.rules import RuleContext
-from glossa.domain.rules.typed_entries import MissingParamType, ParamTypeMismatch, ReturnTypeMismatch
-
+from glossa.domain.rules.typed_entries import (
+    MissingParamType,
+    ParamTypeMismatch,
+    ReturnTypeMismatch,
+)
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -128,13 +131,7 @@ def _make_sig_with_return(return_annotation: str = "list") -> SignatureFacts:
 
 def test_missing_param_type_fires():
     """Parameter with annotation but no type in docstring fires."""
-    doc_text = (
-        "Do something.\n\n"
-        "Parameters\n"
-        "----------\n"
-        "x\n"
-        "    The input.\n"
-    )
+    doc_text = "Do something.\n\n" "Parameters\n" "----------\n" "x\n" "    The input.\n"
     target = make_target(
         docstring=parsed(doc_text),
         signature=_make_sig_with_param("x", "int"),
@@ -146,13 +143,7 @@ def test_missing_param_type_fires():
 
 def test_missing_param_type_present_no_fire():
     """Parameter with annotation and matching type in docstring does not fire."""
-    doc_text = (
-        "Do something.\n\n"
-        "Parameters\n"
-        "----------\n"
-        "x : int\n"
-        "    The input.\n"
-    )
+    doc_text = "Do something.\n\n" "Parameters\n" "----------\n" "x : int\n" "    The input.\n"
     target = make_target(
         docstring=parsed(doc_text),
         signature=_make_sig_with_param("x", "int"),
@@ -168,13 +159,7 @@ def test_missing_param_type_present_no_fire():
 
 def test_param_type_mismatch_fires():
     """Parameter type in docstring differs from annotation fires."""
-    doc_text = (
-        "Do something.\n\n"
-        "Parameters\n"
-        "----------\n"
-        "x : str\n"
-        "    The input.\n"
-    )
+    doc_text = "Do something.\n\n" "Parameters\n" "----------\n" "x : str\n" "    The input.\n"
     target = make_target(
         docstring=parsed(doc_text),
         signature=_make_sig_with_param("x", "int"),
@@ -186,13 +171,7 @@ def test_param_type_mismatch_fires():
 
 def test_param_type_mismatch_matching_no_fire():
     """Parameter type matching annotation does not fire."""
-    doc_text = (
-        "Do something.\n\n"
-        "Parameters\n"
-        "----------\n"
-        "x : int\n"
-        "    The input.\n"
-    )
+    doc_text = "Do something.\n\n" "Parameters\n" "----------\n" "x : int\n" "    The input.\n"
     target = make_target(
         docstring=parsed(doc_text),
         signature=_make_sig_with_param("x", "int"),
@@ -208,13 +187,7 @@ def test_param_type_mismatch_matching_no_fire():
 
 def test_return_type_mismatch_fires():
     """Returns type in docstring differs from annotation fires."""
-    doc_text = (
-        "Do something.\n\n"
-        "Returns\n"
-        "-------\n"
-        "tuple\n"
-        "    The result.\n"
-    )
+    doc_text = "Do something.\n\n" "Returns\n" "-------\n" "tuple\n" "    The result.\n"
     target = make_target(
         docstring=parsed(doc_text),
         signature=_make_sig_with_return("list"),
@@ -226,13 +199,7 @@ def test_return_type_mismatch_fires():
 
 def test_return_type_mismatch_matching_no_fire():
     """Returns type matching annotation does not fire."""
-    doc_text = (
-        "Do something.\n\n"
-        "Returns\n"
-        "-------\n"
-        "list\n"
-        "    The result.\n"
-    )
+    doc_text = "Do something.\n\n" "Returns\n" "-------\n" "list\n" "    The result.\n"
     target = make_target(
         docstring=parsed(doc_text),
         signature=_make_sig_with_return("list"),
