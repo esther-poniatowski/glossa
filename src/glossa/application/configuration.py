@@ -43,7 +43,8 @@ class OutputFormat(Enum):
 class FixApplyMode(Enum):
     """Policy deciding whether the computed fixes are written to the files.
 
-    ``NEVER`` computes the fixes without writing them.
+    ``NEVER`` computes the fixes without writing them. ``SAFE`` and ``UNSAFE`` write the same
+    fixes, because no rule marks a fix as unsafe.
     """
 
     NEVER = "never"

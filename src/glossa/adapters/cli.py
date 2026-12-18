@@ -24,7 +24,7 @@ from glossa import __version__
 from glossa import info as get_info
 from glossa.adapters.bootstrap import bootstrap
 from glossa.adapters.formatters import format_json, format_text
-from glossa.application.configuration import DEFAULT_PATHS, OutputFormat
+from glossa.application.configuration import DEFAULT_PATHS, FixApplyMode, OutputFormat
 from glossa.application.service import GlossaService, OperationalIssue
 from glossa.errors import GlossaError
 from glossa.infrastructure.config import resolve_root
@@ -66,6 +66,16 @@ CONFIG_OPTION = typer.Option(
         "default."
     ),
 )
+
+
+def _output_console(color: bool) -> Console:
+    """Return the console of the standard output, without colors if *color* is False."""
+    return console if color else Console(no_color=True)
+
+
+def _message_console(color: bool) -> Console:
+    """Return the console of the standard error, without colors if *color* is False."""
+    return error_console if color else Console(stderr=True, no_color=True)
 
 
 def _parse_names(value: Optional[str]) -> tuple[str, ...] | None:
@@ -111,7 +121,9 @@ def _output_format(value: str) -> OutputFormat:
         raise typer.BadParameter("Output format must be 'text' or 'json'.") from exc
 
 
-def _bootstrap_or_exit(root: Path | None, config_path: str | None) -> GlossaService:
+def _bootstrap_or_exit(
+    root: Path | None, config_path: str | None, *, color: bool = True
+) -> GlossaService:
     """Build the service of the project, or stop the command on a startup error.
 
     Parameters
@@ -120,6 +132,8 @@ def _bootstrap_or_exit(root: Path | None, config_path: str | None) -> GlossaServ
         Value of ``--root``.
     config_path : str | None
         Value of ``--config``.
+    color : bool
+        Whether a startup error is colored, since the configuration is not known yet.
 
     Returns
     -------
@@ -136,7 +150,7 @@ def _bootstrap_or_exit(root: Path | None, config_path: str | None) -> GlossaServ
         base_path = resolve_root(root, os.environ, Path.cwd())
         return bootstrap(base_path=base_path, config_path=config_path)
     except GlossaError as exc:
-        error_console.print(f"[red]Startup error:[/red] {exc}")
+        _message_console(color).print(f"[red]Startup error:[/red] {exc}")
         raise typer.Exit(code=EXIT_ERROR)
 
 
@@ -148,17 +162,20 @@ def _targets(paths: Optional[list[str]]) -> list[str]:
     return [str(Path(path).resolve()) for path in paths]
 
 
-def _report_issues(issues: Iterable[OperationalIssue]) -> None:
+def _report_issues(issues: Iterable[OperationalIssue], *, color: bool) -> None:
     """Write each operational issue on the standard error, after the file it concerns.
 
     Parameters
     ----------
     issues : Iterable[OperationalIssue]
         Issues of a run.
+    color : bool
+        Whether the messages are colored.
     """
+    messages = _message_console(color)
     for issue in issues:
         prefix = f"{issue.source_id}: " if issue.source_id is not None else ""
-        error_console.print(f"[yellow]Warning:[/yellow] {prefix}{issue.message}")
+        messages.print(f"[yellow]Warning:[/yellow] {prefix}{issue.message}")
 
 
 def _interactive() -> bool:
@@ -203,7 +220,7 @@ def lint(
     The exit status is 0 without diagnostics, 1 with diagnostics, and 2 when a
     path or a file cannot be analyzed.
     """
-    service = _bootstrap_or_exit(root, config)
+    service = _bootstrap_or_exit(root, config, color=not no_color)
     format_override = _output_format(output_format) if output_format is not None else None
     result = service.lint_paths(
         _targets(paths),
@@ -222,10 +239,11 @@ def lint(
             format_text(
                 all_diagnostics,
                 show_source=effective_config.output.show_source,
+                color=effective_config.output.color and not os.environ.get("NO_COLOR"),
             )
         )
 
-    _report_issues(result.operational_issues)
+    _report_issues(result.operational_issues, color=effective_config.output.color)
 
     if result.operational_issues:
         raise typer.Exit(code=EXIT_ERROR)
@@ -257,16 +275,20 @@ def fix(
     terminal; `--yes` answers it, and without a terminal and without `--yes`
     the command stops with status 2. With `--dry-run` it changes nothing and
     exits 0; with `--check` it changes nothing and exits 1 when a fix is
-    available. Applying exits 1 when a fix was skipped, and 2 when a path or a
-    file cannot be analyzed.
+    available. With `fix.apply: never` in the configuration it changes nothing
+    and lists the fixable issues. Applying exits 1 when a fix was skipped, and
+    2 when a path or a file cannot be analyzed.
     """
     if dry_run and check:
         error_console.print("[red]Usage error:[/red] --dry-run and --check exclude each other.")
         raise typer.Exit(code=EXIT_ERROR)
     service = _bootstrap_or_exit(root, config)
-    writes = not (dry_run or check)
+    color = service.config.output.color
+    output = _output_console(color)
+    never_applies = service.config.fix.apply is FixApplyMode.NEVER
+    writes = not (dry_run or check or never_applies)
     if writes and not yes and not _interactive():
-        error_console.print(
+        _message_console(color).print(
             "[red]Usage error:[/red] fix rewrites source files and needs a confirmation; "
             "run it on a terminal, or pass --yes."
         )
@@ -275,18 +297,20 @@ def fix(
     targets = _targets(paths)
     preview = service.fix_paths(targets, dry_run=True)
     if not preview.fix_enabled:
-        console.print("[yellow]Fix mode is disabled in configuration.[/yellow]")
+        output.print("[yellow]Fix mode is disabled in configuration.[/yellow]")
         raise typer.Exit(code=EXIT_SUCCESS)
 
     fixable = preview.fixable_diagnostics
     if not writes or not fixable:
-        _report_issues(preview.operational_issues)
+        _report_issues(preview.operational_issues, color=color)
         if not fixable:
-            console.print("No fixable issues found.")
+            output.print("No fixable issues found.")
         else:
-            console.print(f"Found {len(fixable)} fixable issue(s):")
+            output.print(f"Found {len(fixable)} fixable issue(s):")
             for d in fixable:
-                console.print(f"  {d.rule}: {d.message} \\[{d.target.source_id}]")
+                output.print(f"  {d.rule}: {d.message} \\[{d.target.source_id}]")
+        if fixable and never_applies:
+            output.print("[yellow]No fix is applied: fix.apply is never.[/yellow]")
         if preview.operational_issues:
             raise typer.Exit(code=EXIT_ERROR)
         raise typer.Exit(code=EXIT_PROBLEM if check and fixable else EXIT_SUCCESS)
@@ -296,10 +320,10 @@ def fix(
         typer.confirm(f"Apply {len(fixable)} fix(es) to {files} file(s)?", abort=True)
 
     result = service.fix_paths(targets)
-    _report_issues(result.operational_issues)
-    console.print(f"Applied {result.applied_count} fix(es).")
+    _report_issues(result.operational_issues, color=color)
+    output.print(f"Applied {result.applied_count} fix(es).")
     if result.rejected_count:
-        console.print(
+        output.print(
             f"[yellow]Skipped {result.rejected_count} fix(es) due to conflicts "
             "or validation failures.[/yellow]"
         )

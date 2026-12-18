@@ -157,3 +157,13 @@ def test_format_json_roundtrip() -> None:
     assert "count" in data
     assert data["count"] == 2
     assert len(data["diagnostics"]) == 2
+
+
+def test_format_text_colors_the_severity() -> None:
+    """With colors, the severity is styled and the rest of the text is unchanged."""
+    diag = _diagnostic(severity=Severity.ERROR)
+    plain = format_text([diag])
+    colored = format_text([diag], color=True)
+    assert "\x1b[" not in plain
+    assert "\x1b[31mERROR\x1b[0m" in colored
+    assert colored.replace("\x1b[31m", "").replace("\x1b[0m", "") == plain

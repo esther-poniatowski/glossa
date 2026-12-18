@@ -5,14 +5,38 @@ from __future__ import annotations
 import json
 from typing import Sequence
 
-from glossa.domain.contracts import Diagnostic
+import typer
+
+from glossa.domain.contracts import Diagnostic, Severity
+
+_SEVERITY_COLORS: dict[Severity, str] = {
+    Severity.ERROR: typer.colors.RED,
+    Severity.WARNING: typer.colors.YELLOW,
+    Severity.CONVENTION: typer.colors.CYAN,
+}
 
 
 def format_text(
     diagnostics: Sequence[Diagnostic],
     show_source: bool = True,
+    color: bool = False,
 ) -> str:
-    """Format diagnostics as human-readable text."""
+    """Format diagnostics as human-readable text.
+
+    Parameters
+    ----------
+    diagnostics : Sequence[Diagnostic]
+        Diagnostics to print, one per line.
+    show_source : bool
+        Add the name of the documented symbol to each line.
+    color : bool
+        Style each severity with the escape sequences of a terminal.
+
+    Returns
+    -------
+    str
+        Text of the report, which ends with the number of issues.
+    """
     if not diagnostics:
         return "All checks passed."
 
@@ -26,6 +50,8 @@ def format_text(
             location += f":{diag.span.start.line}:{diag.span.start.column}"
 
         sev = diag.severity.value.upper()
+        if color:
+            sev = typer.style(sev, fg=_SEVERITY_COLORS[diag.severity])
 
         line = f"{location}: {sev} {diag.rule} {diag.message}"
         if show_source and symbol:

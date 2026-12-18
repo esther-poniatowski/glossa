@@ -68,7 +68,7 @@ class FixRunResult:
 
     @property
     def applied_count(self) -> int:
-        """Number of fixes accepted in all the files."""
+        """Number of fixes written in all the files."""
         return sum(len(result.applied) for result in self.results)
 
     @property
@@ -157,7 +157,7 @@ class GlossaService:
         """Compute the fixes of the Python files found under the given paths, and apply them.
 
         The fixes of a file are written together, or not at all when the edited source fails the
-        validation.
+        validation or when the configuration sets ``fix.apply`` to ``never``.
 
         Parameters
         ----------
@@ -302,7 +302,8 @@ class GlossaService:
         Returns
         -------
         FixResult
-            Applied and rejected fixes. All the fixes of the file are rejected if the edited source
+            Applied and rejected fixes. No fix is applied when the configuration forbids the
+            writing. All the fixes of the file are rejected if the edited source
             cannot be analyzed, or if one of the rules that they address still reports an issue.
         """
         rejected = list(transformation.rejected)
@@ -363,12 +364,13 @@ class GlossaService:
                 validation_passed=False,
             )
 
-        if config.fix.apply is not FixApplyMode.NEVER:
+        writes = config.fix.apply is not FixApplyMode.NEVER
+        if writes:
             self._file_port.write(transformation.source_id, transformation.edited_source)
 
         return FixResult(
             source_id=transformation.source_id,
-            applied=transformation.accepted,
+            applied=transformation.accepted if writes else (),
             rejected=tuple(rejected),
             validation_passed=True,
         )
