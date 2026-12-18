@@ -16,7 +16,7 @@ Exception hierarchy for operational failures.
 
 ### *exception* glossa.errors.GlossaError
 
-Bases: [`Exception`](https://docs.python.org/3/library/exceptions.html#Exception)
+Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
 
 <a id="glossa.errors.ConfigurationError"></a>
 
