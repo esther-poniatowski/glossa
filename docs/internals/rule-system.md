@@ -133,7 +133,6 @@ must not be left implicit. They are resolved through named policy options such a
 - `missing-callable-docstring.include_test_functions`
 - `missing-callable-docstring.include_private_helpers`
 - `missing-returns-section.simple_property_requires_returns`
-- `missing-raises-section.contract_exception_allowlist`
 - `missing-module-inventory.inventory_threshold`
 - `examples-in-non-entry-module.api_entry_modules`
 - `trivial-dunder-docstring.trivial_dunder_allowlist`

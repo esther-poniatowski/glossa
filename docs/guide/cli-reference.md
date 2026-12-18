@@ -51,13 +51,14 @@ glossa lint src/ --no-color
 | `--select RULES` | Rule names or groups to enable. | All |
 | `--ignore RULES` | Rule names or groups to disable. | None |
 | `--format` `text\|json` | Output format. | `text` |
-| `--no-color` | Disable colored output. | Off |
+| `--no-color` | Disable colored output, as `output.color: false` does. | Off |
 
 ### `glossa fix <paths>...`
 
 Apply validated automatic fixes in place. The fixes rewrite source files, so the command asks for a
 confirmation on a terminal. `--yes` answers it; without a terminal and without `--yes`, the
-command stops with status 2.
+command stops with status 2. When the configuration sets `fix.apply` to `never`, the command lists
+the fixable issues, changes no file and needs no confirmation.
 
 ```sh
 glossa fix src/
@@ -87,6 +88,6 @@ glossa info
 
 | Exit Code | Meaning |
 | --------- | ------- |
-| `0` | No diagnostics, no available fix with `--check`, or every fix applied. |
+| `0` | No diagnostics, no available fix with `--check`, every fix applied, or `fix` with `fix.apply: never`. |
 | `1` | Diagnostics found by `lint`, available fixes found by `fix --check`, or fixes skipped by `fix`. |
 | `2` | Usage or configuration error, a missing path, or a file that cannot be analyzed. |

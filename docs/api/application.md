@@ -257,7 +257,7 @@ fix.
 
 #### *property* applied_count *: [int](https://docs.python.org/3/builtins/functions.html#int)*
 
-Number of fixes accepted in all the files.
+Number of fixes written in all the files.
 
 <a id="glossa.application.service.FixRunResult.rejected_count"></a>
 
@@ -319,7 +319,7 @@ Analyze the Python files found under the given paths.
 Compute the fixes of the Python files found under the given paths, and apply them.
 
 The fixes of a file are written together, or not at all when the edited source fails the
-validation.
+validation or when the configuration sets `fix.apply` to `never`.
 
 * **Parameters:**
   * **paths** (*Sequence* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *]*) – Files or folders.
@@ -570,7 +570,8 @@ Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
 Policy deciding whether the computed fixes are written to the files.
 
-`NEVER` computes the fixes without writing them.
+`NEVER` computes the fixes without writing them. `SAFE` and `UNSAFE` write the same
+fixes, because no rule marks a fix as unsafe.
 
 <a id="glossa.application.configuration.FixApplyMode.NEVER"></a>
 

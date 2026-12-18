@@ -149,9 +149,10 @@ Missing public callable docstring.
 
 #### evaluate(target, context)
 
-Report a public callable without a docstring.
+Report a callable without a docstring.
 
-A test is not reported, unless the option `include_test_functions` is set.
+A test is reported only with the option `include_test_functions`, and a callable that is
+not public only with the option `include_private_helpers`.
 
 <a id="glossa.domain.rules.presence.MissingParametersSection"></a>
 

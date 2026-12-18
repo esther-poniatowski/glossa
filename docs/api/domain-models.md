@@ -620,15 +620,22 @@ into the domain.
 
 <a id="glossa.domain.parsing.SectionParseContext"></a>
 
-### *class* glossa.domain.parsing.SectionParseContext(title, body_lines, title_span, underline_span, section_span, all_lines, body_start)
+### *class* glossa.domain.parsing.SectionParseContext(title, canonical_title, body_lines, title_span, underline_span, section_span, all_lines, body_start)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Bundled context passed to section parse functions.
 
+canonical_title is the built-in title for which title stands: the same title, unless the
+configuration declares title as an alias.
+
 <a id="glossa.domain.parsing.SectionParseContext.title"></a>
 
 #### title *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="glossa.domain.parsing.SectionParseContext.canonical_title"></a>
+
+#### canonical_title *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
 <a id="glossa.domain.parsing.SectionParseContext.body_lines"></a>
 
@@ -665,6 +672,7 @@ Parse a raw docstring body into a `ParsedDocstring`.
   * **quote** (*Literal* *[* *'"""'* *,*  *"'''"* *]*) – The quote style used.
   * **string_prefix** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Any string prefix (e.g. `"r"`).
   * **indentation** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – The indentation of the docstring within its source file.
+  * **section_aliases** (*Mapping* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *]*  *|* *None*) – Known title for which each custom section title stands, in this parse only.
 * **Returns:**
   The parsed docstring with syntax, summary, sections, and issues.
 * **Return type:**

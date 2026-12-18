@@ -147,10 +147,10 @@ show_source = true
 | `suppressions.inline_enabled` | Enable inline `glossa: ignore=` directives. | `true` |
 | `suppressions.directive_prefix` | Prefix string for inline suppression comments. | `"glossa: ignore="` |
 | `fix.enabled` | Enable or disable the fix pipeline globally. | `true` |
-| `fix.apply` | Control fix behavior: `"never"`, `"safe"`, or `"unsafe"`. | `"safe"` |
+| `fix.apply` | `"never"` lists the fixable issues and changes no file; `"safe"` and `"unsafe"` apply the fixes. These two values are equivalent, because no rule marks a fix as unsafe. | `"safe"` |
 | `fix.validate_after_apply` | Re-lint after applying fixes and reject fixes that do not resolve the diagnostic. | `true` |
 | `output.format` | Output format (`"text"` or `"json"`). | `"text"` |
-| `output.color` | Enable colored terminal output. | `true` |
+| `output.color` | Color the severities and the messages on a terminal. A redirected output has no color, and the environment variable `NO_COLOR` disables the colors. | `true` |
 | `output.show_source` | Include source context in text output. | `true` |
 
 ## Rule Options
@@ -162,7 +162,7 @@ Some rules accept per-rule options under `rules.rule_options.<rule-name>`.
 | missing-callable-docstring | `include_test_functions` | bool | `false` | Require docstrings on test functions (`test_*`). |
 | missing-callable-docstring | `include_private_helpers` | bool | `false` | Require docstrings on private (`_`-prefixed) callables. |
 | missing-returns-section | `simple_property_requires_returns` | bool | `true` | Require a Returns section on simple properties. |
-| missing-module-inventory | `inventory_threshold` | int | `2` | Minimum public symbols before a Classes/Functions inventory section is required. |
+| missing-module-inventory | `inventory_threshold` | int | `3` | Minimum public symbols before a Classes/Functions inventory section is required. |
 | examples-in-non-entry-module | `api_entry_modules` | list[str] | `[]` | File globs identifying API entry-point modules where Examples sections are expected. |
 | trivial-dunder-docstring | `trivial_dunder_allowlist` | list[str] | `[]` | Dunder method names exempt from the trivial-docstring check. |
 

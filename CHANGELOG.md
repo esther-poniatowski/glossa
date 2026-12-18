@@ -79,3 +79,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Rich markup collision in `fix --dry-run` output when source paths contain brackets.
 - CLI crash, with status 1, when a path or a file could not be analyzed: the warnings
   are now written to the standard error.
+- **Breaking:** The option `include_private_helpers` of `missing-callable-docstring` has an
+  effect: a project that sets it to `true` receives a diagnostic for each undocumented
+  callable whose name starts with an underscore.
+- `output.color` and `--no-color` have an effect: `lint` colors the severities on a
+  terminal, unless one of them or the environment variable `NO_COLOR` disables the colors.
+  They also cover the messages of `lint` on the standard error, and `output.color` those of
+  `fix`.
+- **Breaking:** With `fix.apply: never`, `fix` lists the fixable issues, states that no fix is
+  applied and asks for no confirmation, instead of reporting the fixes as applied.
+  `FixRunResult.applied_count` is then 0.
+- A section alias that replaces a built-in title no longer holds for the later parses of
+  the same process.

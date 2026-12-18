@@ -80,8 +80,9 @@ The fixes rewrite source files, so the command asks for a confirmation on a
 terminal; –yes answers it, and without a terminal and without –yes
 the command stops with status 2. With –dry-run it changes nothing and
 exits 0; with –check it changes nothing and exits 1 when a fix is
-available. Applying exits 1 when a fix was skipped, and 2 when a path or a
-file cannot be analyzed.
+available. With fix.apply: never in the configuration it changes nothing
+and lists the fixable issues. Applying exits 1 when a fix was skipped, and
+2 when a path or a file cannot be analyzed.
 
 <a id="glossa.adapters.cli.info"></a>
 
@@ -99,9 +100,18 @@ Rendering of diagnostics as text or as JSON.
 
 <a id="glossa.adapters.formatters.format_text"></a>
 
-### glossa.adapters.formatters.format_text(diagnostics, show_source=True)
+### glossa.adapters.formatters.format_text(diagnostics, show_source=True, color=False)
 
 Format diagnostics as human-readable text.
+
+* **Parameters:**
+  * **diagnostics** (*Sequence* *[*[*Diagnostic*](domain-contracts.md#glossa.domain.contracts.evaluation.Diagnostic) *]*) – Diagnostics to print, one per line.
+  * **show_source** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Add the name of the documented symbol to each line.
+  * **color** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Style each severity with the escape sequences of a terminal.
+* **Returns:**
+  Text of the report, which ends with the number of issues.
+* **Return type:**
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="glossa.adapters.formatters.format_json"></a>
 
