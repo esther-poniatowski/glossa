@@ -3,7 +3,8 @@
 ## Prerequisites
 
 - Python >= 3.12
-- conda (recommended) or pip
+- pip
+- conda, for the environment of a development clone
 
 ## Using pip
 
@@ -13,13 +14,7 @@ The package installs directly from the GitHub repository:
 pip install git+https://github.com/esther-poniatowski/glossa.git
 ```
 
-## Using conda
-
-The package is available on the `eresthanaconda` channel:
-
-```sh
-conda install -c eresthanaconda glossa
-```
+No conda channel provides Glossa. In a conda environment, install it with the same pip command.
 
 ## From Source
 
