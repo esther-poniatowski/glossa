@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 def matches_rule(rule_metadata: RuleMetadata, pattern: str) -> bool:
     """Return True if *pattern* matches the rule's name or group."""
-    return rule_metadata.name == pattern or rule_metadata.group == pattern
+    return pattern in (rule_metadata.name, rule_metadata.group)
 
 
 def matches_file_pattern(source_id: str, glob_pattern: str) -> bool:
@@ -87,6 +87,22 @@ def _resolve_severity(
     severity_overrides: Mapping[str, Severity],
     default_severity: Severity,
 ) -> Severity:
+    """Return the severity that the configuration gives to a rule, or the default of the rule.
+
+    Parameters
+    ----------
+    rule_name : str
+        Name of the rule.
+    severity_overrides : Mapping[str, Severity]
+        Severities set in the configuration, by rule name.
+    default_severity : Severity
+        Severity declared by the rule.
+
+    Returns
+    -------
+    Severity
+        Severity of the diagnostics of the rule.
+    """
     return severity_overrides.get(rule_name, default_severity)
 
 

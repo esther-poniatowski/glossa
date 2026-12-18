@@ -77,6 +77,10 @@ class NonImperativeSummary:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report a summary that opens with a verb in another form than the imperative.
+
+        The options decide whether tests, non-public callables and properties are evaluated.
+        """
         if target.docstring is None:
             return ()
         if target.is_test_target and not context.policy.options["include_test_functions"]:
@@ -132,6 +136,7 @@ class MissingPeriod:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report a summary without a final period, with the fix that appends it."""
         if target.docstring is None:
             return ()
         summary = target.docstring.summary
@@ -209,6 +214,7 @@ class MissingBlankAfterSummary:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report a docstring whose summary is followed by its body without a blank line."""
         if target.docstring is None:
             return ()
         parsed = target.docstring
@@ -271,7 +277,7 @@ def _filter_code_lines(lines: tuple[str, ...]) -> str:
             code_block_indent = len(line) - len(line.lstrip())
             continue
         if in_code_block:
-            if line.strip() == "":
+            if not line.strip():
                 continue
             line_indent = len(line) - len(line.lstrip())
             if code_block_indent is not None and line_indent > code_block_indent:
@@ -303,6 +309,7 @@ class FirstPersonVoice:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report the first pronoun in the first person found outside the code examples."""
         if target.docstring is None:
             return ()
         text = _filter_code_lines(target.docstring.all_text_lines())
@@ -344,6 +351,7 @@ class SecondPersonVoice:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report the first pronoun in the second person found outside the code examples."""
         if target.docstring is None:
             return ()
         text = _filter_code_lines(target.docstring.all_text_lines())
@@ -398,6 +406,7 @@ class MarkdownInDocstring:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report the first Markdown heading, fenced code block or link found in the docstring."""
         if target.docstring is None:
             return ()
         raw_body = target.docstring.syntax.raw_body

@@ -15,16 +15,19 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, Iterable, Optional
+from typing import Iterable, Optional
 
 import typer
 from rich.console import Console
 
 from glossa import __version__
+from glossa import info as get_info
+from glossa.adapters.bootstrap import bootstrap
+from glossa.adapters.formatters import format_json, format_text
 from glossa.application.configuration import DEFAULT_PATHS, OutputFormat
-
-if TYPE_CHECKING:
-    from glossa.application.service import GlossaService, OperationalIssue
+from glossa.application.service import GlossaService, OperationalIssue
+from glossa.errors import GlossaError
+from glossa.infrastructure.config import resolve_root
 
 EXIT_SUCCESS = 0
 """Exit status of a run that found nothing to report or to change."""
@@ -66,6 +69,18 @@ CONFIG_OPTION = typer.Option(
 
 
 def _parse_names(value: Optional[str]) -> tuple[str, ...] | None:
+    """Split a comma-separated list of rule names or groups.
+
+    Parameters
+    ----------
+    value : Optional[str]
+        Value of the option, or None when it is absent.
+
+    Returns
+    -------
+    tuple[str, ...] | None
+        Names without blanks, or None when the option is absent or holds no name.
+    """
     if value is None:
         return None
     names = tuple(name.strip() for name in value.split(",") if name.strip())
@@ -73,6 +88,23 @@ def _parse_names(value: Optional[str]) -> tuple[str, ...] | None:
 
 
 def _output_format(value: str) -> OutputFormat:
+    """Convert the value of ``--format`` into an output format.
+
+    Parameters
+    ----------
+    value : str
+        Value of the option.
+
+    Returns
+    -------
+    OutputFormat
+        Format of that value.
+
+    Raises
+    ------
+    typer.BadParameter
+        If the value is neither ``text`` nor ``json``.
+    """
     try:
         return OutputFormat(value)
     except ValueError as exc:
@@ -80,10 +112,26 @@ def _output_format(value: str) -> OutputFormat:
 
 
 def _bootstrap_or_exit(root: Path | None, config_path: str | None) -> GlossaService:
-    from glossa.adapters.bootstrap import bootstrap
-    from glossa.errors import GlossaError
-    from glossa.infrastructure.config import resolve_root
+    """Build the service of the project, or stop the command on a startup error.
 
+    Parameters
+    ----------
+    root : Path | None
+        Value of ``--root``.
+    config_path : str | None
+        Value of ``--config``.
+
+    Returns
+    -------
+    GlossaService
+        Service configured for the resolved root.
+
+    Raises
+    ------
+    typer.Exit
+        With status 2, after a message on the standard error, if the root, the configuration or a
+        plugin is not valid.
+    """
     try:
         base_path = resolve_root(root, os.environ, Path.cwd())
         return bootstrap(base_path=base_path, config_path=config_path)
@@ -101,6 +149,13 @@ def _targets(paths: Optional[list[str]]) -> list[str]:
 
 
 def _report_issues(issues: Iterable[OperationalIssue]) -> None:
+    """Write each operational issue on the standard error, after the file it concerns.
+
+    Parameters
+    ----------
+    issues : Iterable[OperationalIssue]
+        Issues of a run.
+    """
     for issue in issues:
         prefix = f"{issue.source_id}: " if issue.source_id is not None else ""
         error_console.print(f"[yellow]Warning:[/yellow] {prefix}{issue.message}")
@@ -148,8 +203,6 @@ def lint(
     The exit status is 0 without diagnostics, 1 with diagnostics, and 2 when a
     path or a file cannot be analyzed.
     """
-    from glossa.adapters.formatters import format_json, format_text
-
     service = _bootstrap_or_exit(root, config)
     format_override = _output_format(output_format) if output_format is not None else None
     result = service.lint_paths(
@@ -247,7 +300,8 @@ def fix(
     console.print(f"Applied {result.applied_count} fix(es).")
     if result.rejected_count:
         console.print(
-            f"[yellow]Skipped {result.rejected_count} fix(es) due to conflicts or validation failures.[/yellow]"
+            f"[yellow]Skipped {result.rejected_count} fix(es) due to conflicts "
+            "or validation failures.[/yellow]"
         )
 
     if result.operational_issues:
@@ -258,6 +312,4 @@ def fix(
 @app.command()
 def info() -> None:
     """Display version and platform diagnostics."""
-    from glossa import info as get_info
-
     typer.echo(get_info())

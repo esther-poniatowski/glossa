@@ -18,10 +18,8 @@ from glossa.domain.models import (
     ProseSection,
     ProseSectionKind,
     SectionNode,
-    TypedSection,
     TypedSectionKind,
     UnderlinedSectionProtocol,
-    UnknownSection,
 )
 from glossa.domain.rules import RuleContext, RuleMetadata, make_diagnostic
 from glossa.domain.rules._options import validate_string_tuple
@@ -74,6 +72,7 @@ class MalformedUnderline:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report each section whose underline does not have one dash per character of the title."""
         if target.docstring is None:
             return ()
         docstring = target.docstring
@@ -135,6 +134,10 @@ class SectionOrder:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report each section that stands before its place in the order of the configuration.
+
+        A section whose title is not in that order is left aside.
+        """
         if target.docstring is None:
             return ()
         sections = target.docstring.sections
@@ -190,6 +193,10 @@ class UndocumentedParameter:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report each parameter of the signature that the Parameters section does not document.
+
+        A docstring without this section is the concern of the rule ``missing-parameters-section``.
+        """
         if init_params_on_class(target):
             return ()
 
@@ -241,6 +248,7 @@ class ExtraneousParameter:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report each documented parameter that the signature does not have."""
         sig_names = documentable_param_names(target)
         doc_names = _docstring_param_names(target)
         extra = doc_names - sig_names
@@ -281,6 +289,10 @@ class MalformedDeprecation:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report a deprecation directive without a version or with a wrong place.
+
+        The place is judged wrong when the docstring holds both a description and sections.
+        """
         if target.docstring is None:
             return ()
         deprecation = target.docstring.deprecation
@@ -356,6 +368,7 @@ class RstDirectiveInsteadOfSection:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report each directive that stands for a section, such as ``.. seealso::``."""
         if target.docstring is None:
             return ()
         all_lines = target.docstring.all_text_lines()
@@ -368,7 +381,7 @@ class RstDirectiveInsteadOfSection:
                 self,
                 target,
                 context,
-                f"RST directive found where a NumPy section should be used: " f"'.. {directive}::'",
+                f"RST directive found where a NumPy section should be used: '.. {directive}::'",
             )
             for directive in found
         )
@@ -397,6 +410,10 @@ class ExamplesInNonEntryModule:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report each Examples section of a module that is not an entry point of the API.
+
+        The option ``api_entry_modules`` holds the glob patterns of the entry points.
+        """
         if target.docstring is None:
             return ()
         source_id = target.ref.source_id

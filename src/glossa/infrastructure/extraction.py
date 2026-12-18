@@ -1,3 +1,5 @@
+"""Extraction of the documentable symbols of a source file from its syntax tree."""
+
 from __future__ import annotations
 
 import ast
@@ -30,6 +32,19 @@ from glossa.errors import ExtractionError
 
 
 def _visibility(name: str) -> Visibility:
+    """Deduce the visibility of a symbol from the underscores of its name.
+
+    Parameters
+    ----------
+    name : str
+        Name of the symbol.
+
+    Returns
+    -------
+    Visibility
+        ``PRIVATE`` for two leading underscores that no final pair closes, ``INTERNAL`` for any
+        other leading underscore, and ``PUBLIC`` otherwise.
+    """
     if name.startswith("__") and not name.endswith("__"):
         return Visibility.PRIVATE
     if name.startswith("_"):
@@ -42,12 +57,36 @@ def _is_test_target(name: str, source_id: str) -> bool:
 
 
 def _annotation_str(node: ast.expr | None) -> str | None:
+    """Return the source text of an annotation.
+
+    Parameters
+    ----------
+    node : ast.expr | None
+        Expression of the annotation.
+
+    Returns
+    -------
+    str | None
+        Normalized text, or None without an annotation.
+    """
     if node is None:
         return None
     return ast.unparse(node)
 
 
 def _default_str(node: ast.expr | None) -> str | None:
+    """Return the source text of a default value.
+
+    Parameters
+    ----------
+    node : ast.expr | None
+        Expression of the default value.
+
+    Returns
+    -------
+    str | None
+        Normalized text, or None without a default value.
+    """
     if node is None:
         return None
     return ast.unparse(node)
@@ -57,11 +96,23 @@ def _text_pos(line: int, col: int) -> TextPosition:
     return TextPosition(line=line, column=col)
 
 
-def _node_span(node: ast.AST) -> TextSpan:
-    start = _text_pos(node.lineno, node.col_offset)  # type: ignore[attr-defined]
+def _node_span(node: ast.expr) -> TextSpan:
+    """Return the region that an expression occupies in the file.
+
+    Parameters
+    ----------
+    node : ast.expr
+        Expression to locate.
+
+    Returns
+    -------
+    TextSpan
+        Region between the first and the last character of the expression.
+    """
+    start = _text_pos(node.lineno, node.col_offset)
     end = _text_pos(
-        getattr(node, "end_lineno", node.lineno),  # type: ignore[attr-defined]
-        getattr(node, "end_col_offset", node.col_offset),  # type: ignore[attr-defined]
+        node.lineno if node.end_lineno is None else node.end_lineno,
+        node.col_offset if node.end_col_offset is None else node.end_col_offset,
     )
     return TextSpan(start=start, end=end)
 
@@ -77,6 +128,22 @@ def _extract_docstring(
     node: ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef,
     source_lines: list[str],
 ) -> ExtractedDocstring | None:
+    """Extract the docstring of a symbol, with its location and the form of its literal.
+
+    A docstring between single quotes is recorded with the corresponding triple quotes.
+
+    Parameters
+    ----------
+    node : ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+        Symbol to read.
+    source_lines : list[str]
+        Lines of the file.
+
+    Returns
+    -------
+    ExtractedDocstring | None
+        The docstring, or None when the symbol has none.
+    """
     raw_body = ast.get_docstring(node, clean=False)
     if raw_body is None:
         return None
@@ -96,7 +163,7 @@ def _extract_docstring(
 
     # Recover the raw source text for the literal to detect quote style.
     start_line = value.lineno - 1  # 0-indexed
-    end_line = value.end_lineno - 1  # type: ignore[attr-defined]
+    end_line = literal_span.end.line - 1
     raw_literal_lines = source_lines[start_line : end_line + 1]
     raw_literal = "\n".join(raw_literal_lines)
 
@@ -144,12 +211,23 @@ def _extract_docstring(
 def _extract_signature(
     node: ast.FunctionDef | ast.AsyncFunctionDef,
 ) -> SignatureFacts:
+    """Extract the parameters, the return annotation and the use of return and yield of a callable.
+
+    Parameters
+    ----------
+    node : ast.FunctionDef | ast.AsyncFunctionDef
+        Callable to read.
+
+    Returns
+    -------
+    SignatureFacts
+        Facts of the signature, with the parameters in the order of the source.
+    """
     args = node.args
     params: list[ParameterFact] = []
 
     # positional-only (Python 3.8+)
     posonlyargs = getattr(args, "posonlyargs", [])
-    pos_defaults_offset = len(args.args) + len(posonlyargs) - len(args.defaults)
 
     all_pos = list(posonlyargs) + list(args.args)
     defaults_map: dict[int, ast.expr] = {}
@@ -190,7 +268,7 @@ def _extract_signature(
             )
         )
 
-    kw_defaults: dict[int, ast.expr | None] = {i: d for i, d in enumerate(args.kw_defaults)}
+    kw_defaults: dict[int, ast.expr | None] = dict(enumerate(args.kw_defaults))
     for idx, arg in enumerate(args.kwonlyargs):
         default = _default_str(kw_defaults.get(idx))
         params.append(
@@ -237,6 +315,18 @@ def _walk_body_nodes(
 
 
 def _has_return_value(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    """Tell whether a callable returns an explicit value, nested definitions excluded.
+
+    Parameters
+    ----------
+    node : ast.FunctionDef | ast.AsyncFunctionDef
+        Callable to read.
+
+    Returns
+    -------
+    bool
+        True if one ``return`` statement has an expression.
+    """
     return any(
         isinstance(child, ast.Return) and child.value is not None
         for child in _walk_body_nodes(node)
@@ -255,6 +345,18 @@ def _has_yield(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
 def _extract_exceptions(
     node: ast.FunctionDef | ast.AsyncFunctionDef,
 ) -> tuple[ExceptionFact, ...]:
+    """Extract the exceptions that the body of a callable raises.
+
+    Parameters
+    ----------
+    node : ast.FunctionDef | ast.AsyncFunctionDef
+        Callable to read.
+
+    Returns
+    -------
+    tuple[ExceptionFact, ...]
+        One fact per ``raise`` statement, in the order of the source.
+    """
     facts: list[ExceptionFact] = []
     _collect_exceptions(node.body, facts, in_conditional=False)
     return tuple(facts)
@@ -265,6 +367,17 @@ def _collect_exceptions(
     facts: list[ExceptionFact],
     in_conditional: bool,
 ) -> None:
+    """Add one fact per ``raise`` statement of a block, nested functions excluded.
+
+    Parameters
+    ----------
+    stmts : list[ast.stmt]
+        Statements of the block.
+    facts : list[ExceptionFact]
+        Facts already collected, completed in place.
+    in_conditional : bool
+        Whether the block may not be executed, which lowers the confidence.
+    """
     for stmt in stmts:
         if isinstance(stmt, ast.Raise):
             exc_node = stmt.exc
@@ -305,8 +418,20 @@ def _collect_exceptions(
 
 
 def _get_sub_stmts(node: ast.stmt) -> list[ast.stmt]:
+    """Return the statements that a compound statement holds directly, in all its branches.
+
+    Parameters
+    ----------
+    node : ast.stmt
+        Compound statement.
+
+    Returns
+    -------
+    list[ast.stmt]
+        Statements of its blocks.
+    """
     stmts: list[ast.stmt] = []
-    for field, value in ast.iter_fields(node):
+    for _, value in ast.iter_fields(node):
         if isinstance(value, list):
             for item in value:
                 if isinstance(item, ast.stmt):
@@ -315,6 +440,18 @@ def _get_sub_stmts(node: ast.stmt) -> list[ast.stmt]:
 
 
 def _exc_type_name(node: ast.expr) -> str:
+    """Return the name of the exception that an expression raises.
+
+    Parameters
+    ----------
+    node : ast.expr
+        Expression of the ``raise`` statement.
+
+    Returns
+    -------
+    str
+        Dotted name without the arguments of a call, or the source text of another expression.
+    """
     if isinstance(node, ast.Call):
         return _exc_type_name(node.func)
     if isinstance(node, ast.Name):
@@ -327,6 +464,18 @@ def _exc_type_name(node: ast.expr) -> str:
 def _extract_warnings(
     node: ast.FunctionDef | ast.AsyncFunctionDef,
 ) -> tuple[WarningFact, ...]:
+    """Extract the warnings that a callable emits through a function named ``warn``.
+
+    Parameters
+    ----------
+    node : ast.FunctionDef | ast.AsyncFunctionDef
+        Callable to read.
+
+    Returns
+    -------
+    tuple[WarningFact, ...]
+        One fact per call, with the category ``UserWarning`` when the call states none.
+    """
     facts: list[WarningFact] = []
     for child in ast.walk(node):
         if isinstance(child, ast.Call):
@@ -356,6 +505,18 @@ def _extract_warnings(
 def _extract_class_attributes(
     class_node: ast.ClassDef,
 ) -> tuple[AttributeFact, ...]:
+    """Extract the attributes annotated in a class or assigned to ``self`` in its constructor.
+
+    Parameters
+    ----------
+    class_node : ast.ClassDef
+        Class to read.
+
+    Returns
+    -------
+    tuple[AttributeFact, ...]
+        One fact per name, from its first occurrence.
+    """
     facts: list[AttributeFact] = []
     seen: set[str] = set()
 
@@ -425,6 +586,18 @@ def _extract_class_attributes(
 def _decorator_names(
     node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
 ) -> tuple[str, ...]:
+    """Return the source text of the decorators of a symbol, arguments included.
+
+    Parameters
+    ----------
+    node : ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+        Symbol to read.
+
+    Returns
+    -------
+    tuple[str, ...]
+        Decorators in the order of the source.
+    """
     names: list[str] = []
     for dec in node.decorator_list:
         names.append(ast.unparse(dec))
@@ -432,6 +605,18 @@ def _decorator_names(
 
 
 def _is_property(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    """Tell whether a function is decorated with ``property``.
+
+    Parameters
+    ----------
+    node : ast.FunctionDef | ast.AsyncFunctionDef
+        Function to read.
+
+    Returns
+    -------
+    bool
+        True if one decorator bears this name, qualified or not.
+    """
     for dec in node.decorator_list:
         if isinstance(dec, ast.Name) and dec.id == "property":
             return True
@@ -454,10 +639,36 @@ def _target_suppression_lines(
     node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef,
     source_lines: list[str],
 ) -> tuple[str, ...]:
+    """Return the source line of a definition, whose comment may suppress rules.
+
+    Parameters
+    ----------
+    node : ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+        Definition to read.
+    source_lines : list[str]
+        Lines of the file.
+
+    Returns
+    -------
+    tuple[str, ...]
+        The line that holds the keyword ``class`` or ``def``.
+    """
     return (source_lines[node.lineno - 1],)
 
 
 def _module_suppression_lines(source_lines: list[str]) -> tuple[str, ...]:
+    """Return the comments that precede the first statement of a module.
+
+    Parameters
+    ----------
+    source_lines : list[str]
+        Lines of the file.
+
+    Returns
+    -------
+    tuple[str, ...]
+        Lines of comments, up to the first line that is neither blank nor a comment.
+    """
     lines: list[str] = []
     for line in source_lines:
         stripped = line.strip()
@@ -558,6 +769,24 @@ class ASTExtractor:
         node: ast.ClassDef,
         parent_path: tuple[str, ...],
     ) -> list[ExtractedTarget]:
+        """Extract a class with its methods and its nested classes.
+
+        Parameters
+        ----------
+        source_id : str
+            Path that identifies the file.
+        source_lines : list[str]
+            Lines of the file.
+        node : ast.ClassDef
+            Class to read.
+        parent_path : tuple[str, ...]
+            Names of the enclosing classes.
+
+        Returns
+        -------
+        list[ExtractedTarget]
+            The class, then its members in the order of the source, without the ``@overload`` stubs.
+        """
         targets: list[ExtractedTarget] = []
         class_path = parent_path + (node.name,)
         class_ref = SourceRef(source_id=source_id, symbol_path=class_path)
@@ -636,6 +865,26 @@ class ASTExtractor:
         parent_path: tuple[str, ...],
         parent_ref: SourceRef | None,
     ) -> ExtractedTarget:
+        """Extract a function, a method or a property.
+
+        Parameters
+        ----------
+        source_id : str
+            Path that identifies the file.
+        source_lines : list[str]
+            Lines of the file.
+        node : ast.FunctionDef | ast.AsyncFunctionDef
+            Function to read.
+        parent_path : tuple[str, ...]
+            Names of the enclosing classes, empty for a function of the module.
+        parent_ref : SourceRef | None
+            Reference of the enclosing class.
+
+        Returns
+        -------
+        ExtractedTarget
+            The symbol with all its facts.
+        """
         func_path = parent_path + (node.name,)
         func_ref = SourceRef(source_id=source_id, symbol_path=func_path)
 
@@ -688,6 +937,18 @@ class ASTExtractor:
 
     @staticmethod
     def _collect_module_symbols(tree: ast.Module) -> tuple[ModuleSymbolFact, ...]:
+        """List the classes and the functions defined at the first level of a module.
+
+        Parameters
+        ----------
+        tree : ast.Module
+            Syntax tree of the module.
+
+        Returns
+        -------
+        tuple[ModuleSymbolFact, ...]
+            One fact per definition, in the order of the source.
+        """
         facts: list[ModuleSymbolFact] = []
         for node in tree.body:
             if isinstance(node, ast.ClassDef):

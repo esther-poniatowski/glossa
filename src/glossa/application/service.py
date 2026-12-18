@@ -27,18 +27,26 @@ from glossa.errors import GlossaError
 
 @dataclass(frozen=True)
 class OperationalIssue:
+    """Failure that prevented a file from being analyzed.
+
+    `source_id` is None when the failure concerns the discovery of the files.
+    """
+
     source_id: str | None
     message: str
 
 
 @dataclass(frozen=True)
 class LintRunResult:
+    """Outcome of the analysis of a set of paths."""
+
     files: tuple[AnalyzedFile, ...]
     operational_issues: tuple[OperationalIssue, ...]
     effective_config: GlossaConfig
 
     @property
     def diagnostics(self) -> tuple[Diagnostic, ...]:
+        """Diagnostics of all the files, in the order of their discovery."""
         diagnostics: list[Diagnostic] = []
         for analyzed_file in self.files:
             diagnostics.extend(analyzed_file.diagnostics)
@@ -47,6 +55,12 @@ class LintRunResult:
 
 @dataclass(frozen=True)
 class FixRunResult:
+    """Outcome of a fix run.
+
+    `results` is empty when the fixes are disabled, when the run is dry, or when no diagnostic has a
+    fix.
+    """
+
     results: tuple[FixResult, ...]
     fixable_diagnostics: tuple[Diagnostic, ...]
     operational_issues: tuple[OperationalIssue, ...]
@@ -54,15 +68,19 @@ class FixRunResult:
 
     @property
     def applied_count(self) -> int:
+        """Number of fixes accepted in all the files."""
         return sum(len(result.applied) for result in self.results)
 
     @property
     def rejected_count(self) -> int:
+        """Number of fixes rejected in all the files."""
         return sum(len(result.rejected) for result in self.results)
 
 
 @dataclass(frozen=True)
 class CheckRunResult:
+    """Number of fixable issues found by a run that changes no file."""
+
     fixable_count: int
     operational_issues: tuple[OperationalIssue, ...]
 
@@ -87,6 +105,7 @@ class GlossaService:
 
     @property
     def config(self) -> GlossaConfig:
+        """Configuration given to the service, without the overrides of a run."""
         return self._config
 
     def lint_paths(
@@ -98,6 +117,26 @@ class GlossaService:
         output_format: OutputFormat | None = None,
         color: bool | None = None,
     ) -> LintRunResult:
+        """Analyze the Python files found under the given paths.
+
+        Parameters
+        ----------
+        paths : Sequence[str]
+            Files or folders.
+        select : Sequence[str] | None
+            Rules or groups that replace the selection of the configuration.
+        ignore : Sequence[str] | None
+            Rules or groups that replace the exclusions of the configuration.
+        output_format : OutputFormat | None
+            Format that replaces that of the configuration.
+        color : bool | None
+            Choice that replaces the use of colors of the configuration.
+
+        Returns
+        -------
+        LintRunResult
+            Diagnostics, failures, and configuration with the overrides applied.
+        """
         config = config_with_overrides(
             self._config,
             select=select,
@@ -115,6 +154,27 @@ class GlossaService:
         select: Sequence[str] | None = None,
         ignore: Sequence[str] | None = None,
     ) -> FixRunResult:
+        """Compute the fixes of the Python files found under the given paths, and apply them.
+
+        The fixes of a file are written together, or not at all when the edited source fails the
+        validation.
+
+        Parameters
+        ----------
+        paths : Sequence[str]
+            Files or folders.
+        dry_run : bool
+            Report the fixable diagnostics without computing the fixes or changing a file.
+        select : Sequence[str] | None
+            Rules or groups that replace the selection of the configuration.
+        ignore : Sequence[str] | None
+            Rules or groups that replace the exclusions of the configuration.
+
+        Returns
+        -------
+        FixRunResult
+            Fixable diagnostics, with the outcome of the fixes of each file.
+        """
         config = config_with_overrides(self._config, select=select, ignore=ignore)
         lint_result = self._analyze_paths(paths, config)
         fixable = tuple(
@@ -151,6 +211,22 @@ class GlossaService:
         select: Sequence[str] | None = None,
         ignore: Sequence[str] | None = None,
     ) -> CheckRunResult:
+        """Count the fixable diagnostics of the given paths, without changing a file.
+
+        Parameters
+        ----------
+        paths : Sequence[str]
+            Files or folders.
+        select : Sequence[str] | None
+            Rules or groups that replace the selection of the configuration.
+        ignore : Sequence[str] | None
+            Rules or groups that replace the exclusions of the configuration.
+
+        Returns
+        -------
+        CheckRunResult
+            Number of fixable diagnostics, and failures.
+        """
         lint_result = self._analyze_paths(
             paths,
             config_with_overrides(self._config, select=select, ignore=ignore),
@@ -174,6 +250,29 @@ class GlossaService:
         select: Sequence[str] | None = None,
         ignore: Sequence[str] | None = None,
     ) -> tuple[Diagnostic, ...]:
+        """Analyze a source text given directly, without reading a file.
+
+        Parameters
+        ----------
+        source_text : str
+            Python source to analyze.
+        source_id : str
+            Name that stands for the path of the file in the diagnostics and the patterns.
+        select : Sequence[str] | None
+            Rules or groups that replace the selection of the configuration.
+        ignore : Sequence[str] | None
+            Rules or groups that replace the exclusions of the configuration.
+
+        Returns
+        -------
+        tuple[Diagnostic, ...]
+            Diagnostics of the source.
+
+        Raises
+        ------
+        ExtractionError
+            If the source is not valid Python.
+        """
         config = config_with_overrides(self._config, select=select, ignore=ignore)
         return analyze_file(
             source_id=source_id,
@@ -189,6 +288,23 @@ class GlossaService:
         config: GlossaConfig,
         analyzed_files: tuple[AnalyzedFile, ...],
     ) -> FixResult:
+        """Validate the edited source of a file, then write it.
+
+        Parameters
+        ----------
+        transformation : FixTransformation
+            Fixes accepted for the file, with the edited source.
+        config : GlossaConfig
+            Configuration of the run, which decides the validation and the writing.
+        analyzed_files : tuple[AnalyzedFile, ...]
+            Files of the run before their edition.
+
+        Returns
+        -------
+        FixResult
+            Applied and rejected fixes. All the fixes of the file are rejected if the edited source
+            cannot be analyzed, or if one of the rules that they address still reports an issue.
+        """
         rejected = list(transformation.rejected)
 
         if not transformation.accepted:
@@ -262,6 +378,22 @@ class GlossaService:
         paths: Sequence[str],
         config: GlossaConfig,
     ) -> LintRunResult:
+        """Analyze each file found under the given paths.
+
+        A file that cannot be read or parsed gives an issue, and the analysis goes on.
+
+        Parameters
+        ----------
+        paths : Sequence[str]
+            Files or folders.
+        config : GlossaConfig
+            Configuration of the run.
+
+        Returns
+        -------
+        LintRunResult
+            Analyzed files and issues; no file and one issue if a path cannot be explored.
+        """
         try:
             discovered = tuple(self._discovery.discover(paths))
         except GlossaError as exc:

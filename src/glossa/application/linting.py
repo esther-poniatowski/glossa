@@ -18,6 +18,7 @@ from glossa.domain.contracts import (
     LintTarget,
     RelatedTargetSnapshot,
     ResolvedRelatedTargets,
+    SourceRef,
 )
 from glossa.domain.models import ParsedDocstring
 from glossa.domain.parsing import parse_docstring
@@ -26,18 +27,23 @@ from glossa.domain.rules import RuleContext
 
 @dataclass(frozen=True)
 class AnalyzedTarget:
+    """Documentable symbol with the diagnostics of the rules evaluated on it."""
+
     lint_target: LintTarget
     diagnostics: tuple[Diagnostic, ...]
 
 
 @dataclass(frozen=True)
 class AnalyzedFile:
+    """Source file with its analyzed targets."""
+
     source_id: str
     source_text: str
     targets: tuple[AnalyzedTarget, ...]
 
     @property
     def diagnostics(self) -> tuple[Diagnostic, ...]:
+        """Diagnostics of all the targets, in the order of the targets."""
         diagnostics: list[Diagnostic] = []
         for target in self.targets:
             diagnostics.extend(target.diagnostics)
@@ -150,6 +156,20 @@ def _resolve_inline_suppressions(
     extracted: ExtractedTarget,
     directive_prefix: str,
 ) -> tuple[str, ...]:
+    """Return the names of rules that the comments of a target suppress.
+
+    Parameters
+    ----------
+    extracted : ExtractedTarget
+        Target whose suppression lines are read.
+    directive_prefix : str
+        Text that precedes the names of the rules in a comment.
+
+    Returns
+    -------
+    tuple[str, ...]
+        Suppressed names, empty when no line holds the directive.
+    """
     suppressions: list[str] = []
     for line in extracted.suppression_lines:
         parsed = parse_inline_suppression(line, directive_prefix)
@@ -159,9 +179,23 @@ def _resolve_inline_suppressions(
 
 
 def _resolve_snapshot(
-    ref,
+    ref: SourceRef | None,
     parsed_map: dict[tuple[str, ...], tuple[ExtractedTarget, ParsedDocstring | None]],
 ) -> RelatedTargetSnapshot | None:
+    """Describe a related target from its reference.
+
+    Parameters
+    ----------
+    ref : SourceRef | None
+        Reference of the related target, or None when the relation does not exist.
+    parsed_map : dict[tuple[str, ...], tuple[ExtractedTarget, ParsedDocstring | None]]
+        Targets of the file with their parsed docstrings, by symbol path.
+
+    Returns
+    -------
+    RelatedTargetSnapshot | None
+        Description of the target, or None when the reference is None or is not in the file.
+    """
     if ref is None:
         return None
     entry = parsed_map.get(ref.symbol_path)
@@ -181,6 +215,20 @@ def _build_related_targets(
     extracted: ExtractedTarget,
     parsed_map: dict[tuple[str, ...], tuple[ExtractedTarget, ParsedDocstring | None]],
 ) -> ResolvedRelatedTargets:
+    """Describe the constructor, the parent and the property getter related to a target.
+
+    Parameters
+    ----------
+    extracted : ExtractedTarget
+        Target whose relations are resolved.
+    parsed_map : dict[tuple[str, ...], tuple[ExtractedTarget, ParsedDocstring | None]]
+        Targets of the file with their parsed docstrings, by symbol path.
+
+    Returns
+    -------
+    ResolvedRelatedTargets
+        Descriptions of the related targets, None for each absent relation.
+    """
     return ResolvedRelatedTargets(
         constructor=_resolve_snapshot(extracted.related.constructor, parsed_map),
         parent=_resolve_snapshot(extracted.related.parent, parsed_map),

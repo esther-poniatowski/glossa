@@ -142,6 +142,18 @@ class _SectionParser:
 
 
 def _count_leading_blank(lines: list[str]) -> int:
+    """Count the blank lines that precede the first line of text.
+
+    Parameters
+    ----------
+    lines : list[str]
+        Lines of the docstring.
+
+    Returns
+    -------
+    int
+        Number of blank lines.
+    """
     count = 0
     for line in lines:
         if line.strip():
@@ -151,17 +163,43 @@ def _count_leading_blank(lines: list[str]) -> int:
 
 
 def _count_trailing_blank(lines: list[str]) -> int:
+    """Count the blank lines that follow the last line of text.
+
+    Parameters
+    ----------
+    lines : list[str]
+        Lines of the docstring.
+
+    Returns
+    -------
+    int
+        Number of blank lines, without the empty string that follows a final line break.
+    """
     count = 0
     for line in reversed(lines):
         if line.strip():
             break
         count += 1
-    if count > 0 and lines and lines[-1] == "":
+    if count > 0 and lines and not lines[-1]:
         count = max(0, count - 1)
     return count
 
 
 def _offset_of_line(lines: list[str], idx: int) -> int:
+    """Return the offset at which a line starts in the body of the docstring.
+
+    Parameters
+    ----------
+    lines : list[str]
+        Lines of the docstring, without their line breaks.
+    idx : int
+        Index of the line.
+
+    Returns
+    -------
+    int
+        Number of characters before the line, one line break counted per line.
+    """
     offset = 0
     for i in range(idx):
         offset += len(lines[i]) + 1
@@ -169,6 +207,22 @@ def _offset_of_line(lines: list[str], idx: int) -> int:
 
 
 def _span_of_lines(lines: list[str], start_idx: int, end_idx: int) -> DocstringSpan:
+    """Return the region that consecutive lines occupy in the body of the docstring.
+
+    Parameters
+    ----------
+    lines : list[str]
+        Lines of the docstring.
+    start_idx : int
+        Index of the first line.
+    end_idx : int
+        Index after the last line.
+
+    Returns
+    -------
+    DocstringSpan
+        Region without the last line break, empty when `end_idx` does not exceed `start_idx`.
+    """
     start = _offset_of_line(lines, start_idx)
     if end_idx <= start_idx:
         return DocstringSpan(start, start)
@@ -177,6 +231,20 @@ def _span_of_lines(lines: list[str], start_idx: int, end_idx: int) -> DocstringS
 
 
 def _is_section_header(lines: list[str], idx: int) -> str | None:
+    """Return the title of the section that starts at a line.
+
+    Parameters
+    ----------
+    lines : list[str]
+        Lines of the docstring.
+    idx : int
+        Index of the line.
+
+    Returns
+    -------
+    str | None
+        The title, or None when the line is blank or no underline of dashes follows it.
+    """
     if idx + 1 >= len(lines):
         return None
     title_line = lines[idx].strip()
@@ -187,11 +255,25 @@ def _is_section_header(lines: list[str], idx: int) -> str | None:
 
 
 def _dedent_body(lines: list[str], indent: int) -> tuple[str, ...]:
+    """Remove an indentation from the lines of a body.
+
+    Parameters
+    ----------
+    lines : list[str]
+        Lines to dedent.
+    indent : int
+        Number of leading blanks to remove.
+
+    Returns
+    -------
+    tuple[str, ...]
+        Dedented lines. A line with a smaller indentation keeps it, and loses its trailing blanks.
+    """
     result = []
     for line in lines:
-        if line.strip() == "":
+        if not line.strip():
             result.append("")
-        elif len(line) > indent and line[:indent].strip() == "":
+        elif len(line) > indent and not line[:indent].strip():
             result.append(line[indent:])
         else:
             result.append(line.rstrip())
@@ -206,6 +288,21 @@ def _dedent_body(lines: list[str], indent: int) -> tuple[str, ...]:
 def _group_indented_blocks(
     body_lines: list[str],
 ) -> list[tuple[int, list[str]]]:
+    """Group the lines of a section into blocks, one per entry.
+
+    A block starts at each line that has the indentation of the first line of text, and holds the
+    lines with another indentation that follow it.
+
+    Parameters
+    ----------
+    body_lines : list[str]
+        Lines of the section, after its underline.
+
+    Returns
+    -------
+    list[tuple[int, list[str]]]
+        Index of the first line of each block in `body_lines`, with the lines of the block.
+    """
     if not body_lines:
         return []
 
@@ -245,6 +342,18 @@ def _group_indented_blocks(
 
 
 def _trim_trailing_blanks(lines: tuple[str, ...]) -> tuple[str, ...]:
+    """Remove the blank lines that end a description.
+
+    Parameters
+    ----------
+    lines : tuple[str, ...]
+        Lines of the description.
+
+    Returns
+    -------
+    tuple[str, ...]
+        Lines up to the last line of text.
+    """
     while lines and not lines[-1].strip():
         lines = lines[:-1]
     return lines
@@ -261,6 +370,28 @@ def _parse_typed_entries(
     all_lines: list[str],
     body_start_idx: int,
 ) -> tuple[TypedEntry, ...]:
+    """Parse the entries of a typed section.
+
+    A header reads ``name : type, default``, where the type and the default may be absent. In the
+    Returns and Yields sections, a header without a colon is a type. A header that lists several
+    names gives one entry per name, with the same type and the same description.
+
+    Parameters
+    ----------
+    body_lines : list[str]
+        Lines of the section, after its underline.
+    kind : TypedSectionKind
+        Kind of the section.
+    all_lines : list[str]
+        Lines of the whole docstring, for the spans.
+    body_start_idx : int
+        Index of the first body line in `all_lines`.
+
+    Returns
+    -------
+    tuple[TypedEntry, ...]
+        Entries in the order of the section.
+    """
     blocks = _group_indented_blocks(body_lines)
     if not blocks:
         return ()
@@ -355,6 +486,22 @@ def _parse_inventory_items(
     all_lines: list[str],
     body_start_idx: int,
 ) -> tuple[InventoryItem, ...]:
+    """Parse the items of an inventory section.
+
+    Parameters
+    ----------
+    body_lines : list[str]
+        Lines of the section, after its underline.
+    all_lines : list[str]
+        Lines of the whole docstring, for the spans.
+    body_start_idx : int
+        Index of the first body line in `all_lines`.
+
+    Returns
+    -------
+    tuple[InventoryItem, ...]
+        One item per block, whose first line is the name of the symbol.
+    """
     blocks = _group_indented_blocks(body_lines)
     if not blocks:
         return ()
@@ -378,6 +525,24 @@ def _parse_see_also_items(
     all_lines: list[str],
     body_start_idx: int,
 ) -> tuple[SeeAlsoItem, ...]:
+    """Parse the items of a See Also section.
+
+    The description starts after `` : `` on the line of the name, or on the next line.
+
+    Parameters
+    ----------
+    body_lines : list[str]
+        Lines of the section, after its underline.
+    all_lines : list[str]
+        Lines of the whole docstring, for the spans.
+    body_start_idx : int
+        Index of the first body line in `all_lines`.
+
+    Returns
+    -------
+    tuple[SeeAlsoItem, ...]
+        Items in the order of the section.
+    """
     blocks = _group_indented_blocks(body_lines)
     if not blocks:
         return ()
@@ -408,6 +573,18 @@ def _parse_see_also_items(
 
 
 def _parse_typed_section(ctx: SectionParseContext) -> TypedSection:
+    """Build a typed section from its title and its body.
+
+    Parameters
+    ----------
+    ctx : SectionParseContext
+        Title, lines and spans of the section.
+
+    Returns
+    -------
+    TypedSection
+        Section of the kind that the title names, with its title as written.
+    """
     kind = _TYPED_SECTION_TITLES[ctx.title]
     entries = _parse_typed_entries(ctx.body_lines, kind, ctx.all_lines, ctx.body_start)
     return TypedSection(
@@ -421,6 +598,18 @@ def _parse_typed_section(ctx: SectionParseContext) -> TypedSection:
 
 
 def _parse_prose_section(ctx: SectionParseContext) -> ProseSection:
+    """Build a prose section from its title and its body.
+
+    Parameters
+    ----------
+    ctx : SectionParseContext
+        Title, lines and spans of the section.
+
+    Returns
+    -------
+    ProseSection
+        Section of the kind that the title names, whose lines lose their trailing blanks.
+    """
     kind = _PROSE_SECTION_TITLES[ctx.title]
     return ProseSection(
         kind=kind,
@@ -432,6 +621,18 @@ def _parse_prose_section(ctx: SectionParseContext) -> ProseSection:
 
 
 def _parse_inventory_section(ctx: SectionParseContext) -> InventorySection:
+    """Build an inventory section from its title and its body.
+
+    Parameters
+    ----------
+    ctx : SectionParseContext
+        Title, lines and spans of the section.
+
+    Returns
+    -------
+    InventorySection
+        Section of the kind that the title names.
+    """
     kind = _INVENTORY_SECTION_TITLES[ctx.title]
     items = _parse_inventory_items(ctx.body_lines, ctx.all_lines, ctx.body_start)
     return InventorySection(
@@ -444,6 +645,18 @@ def _parse_inventory_section(ctx: SectionParseContext) -> InventorySection:
 
 
 def _parse_see_also_section(ctx: SectionParseContext) -> SeeAlsoSection:
+    """Build a See Also section from its body.
+
+    Parameters
+    ----------
+    ctx : SectionParseContext
+        Lines and spans of the section.
+
+    Returns
+    -------
+    SeeAlsoSection
+        Section with its items.
+    """
     items = _parse_see_also_items(ctx.body_lines, ctx.all_lines, ctx.body_start)
     return SeeAlsoSection(
         title_span=ctx.title_span,
@@ -516,6 +729,23 @@ def _register_aliases(section_aliases: Mapping[str, str]) -> None:
 def _try_parse_deprecation(
     lines: list[str], start_idx: int
 ) -> tuple[DeprecationDirective, int] | None:
+    """Parse the deprecation directive that may start at a line.
+
+    The body of the directive ends before the first line less indented than its first line of text.
+
+    Parameters
+    ----------
+    lines : list[str]
+        Lines of the docstring.
+    start_idx : int
+        Index of the line.
+
+    Returns
+    -------
+    tuple[DeprecationDirective, int] | None
+        The directive and the index of the line that follows it, or None when the line is not a
+        deprecation directive.
+    """
     if start_idx >= len(lines):
         return None
     m = _DEPRECATED_RE.match(lines[start_idx].strip())
@@ -558,6 +788,18 @@ def _try_parse_deprecation(
 
 
 def _find_section_boundaries(lines: list[str]) -> list[tuple[int, str]]:
+    """Locate the headers of the sections.
+
+    Parameters
+    ----------
+    lines : list[str]
+        Lines to scan.
+
+    Returns
+    -------
+    list[tuple[int, str]]
+        Index of the line of each title, with the title.
+    """
     sections: list[tuple[int, str]] = []
     idx = 0
     while idx < len(lines):

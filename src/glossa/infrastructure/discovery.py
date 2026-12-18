@@ -1,5 +1,8 @@
+"""Discovery of the Python source files under a set of paths."""
+
 from __future__ import annotations
 
+import fnmatch
 import os
 from pathlib import Path
 from typing import Iterator, Sequence
@@ -51,6 +54,18 @@ class FileDiscovery:
 
     @staticmethod
     def _is_excluded(rel_path: str, patterns: Sequence[str]) -> bool:
-        import fnmatch
+        """Tell whether a path matches one of the exclusion patterns.
 
+        Parameters
+        ----------
+        rel_path : str
+            Path of a file, or of a folder with a final slash.
+        patterns : Sequence[str]
+            Glob patterns.
+
+        Returns
+        -------
+        bool
+            True if one pattern matches the whole path.
+        """
         return any(fnmatch.fnmatch(rel_path, p) for p in patterns)

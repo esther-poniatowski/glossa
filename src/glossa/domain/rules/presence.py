@@ -54,6 +54,8 @@ def _make_missing_docstring_rule(
     """Factory: fire if a public target of *kind* has no docstring."""
 
     class _Rule:
+        """Rule that reports a public symbol of the given kind without a docstring."""
+
         metadata = RuleMetadata(
             name=name,
             group=_GROUP,
@@ -65,6 +67,7 @@ def _make_missing_docstring_rule(
         )
 
         def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+            """Report the symbol if it is public, of the kind of the rule, and has no docstring."""
             if (
                 target.kind is kind
                 and target.visibility is Visibility.PUBLIC
@@ -92,6 +95,8 @@ def _make_missing_section_rule(
     """Factory: fire if a signature predicate is True but section is missing."""
 
     class _Rule:
+        """Rule that reports a docstring without the section that the signature requires."""
+
         metadata = RuleMetadata(
             name=name,
             group=_GROUP,
@@ -103,6 +108,10 @@ def _make_missing_section_rule(
         )
 
         def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+            """Report the symbol if its signature requires the section and its docstring lacks it.
+
+            The options decide whether tests, non-public symbols and properties are evaluated.
+            """
             if target.docstring is None or target.signature is None:
                 return ()
             if target.is_test_target and not context.policy.options.get(
@@ -143,6 +152,8 @@ def _make_missing_fact_section_rule(
     """Factory: fire if high-confidence facts exist but section is missing."""
 
     class _Rule:
+        """Rule that reports a docstring without the section that the body requires."""
+
         metadata = RuleMetadata(
             name=name,
             group=_GROUP,
@@ -154,6 +165,10 @@ def _make_missing_fact_section_rule(
         )
 
         def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+            """Report the symbol if its body requires the section and its docstring lacks it.
+
+            The options decide whether tests and non-public symbols are evaluated.
+            """
             if target.docstring is None:
                 return ()
             if target.is_test_target and not context.policy.options.get(
@@ -239,6 +254,10 @@ class MissingCallableDocstring:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report a public callable without a docstring.
+
+        A test is not reported, unless the option ``include_test_functions`` is set.
+        """
         if target.docstring is not None:
             return ()
 
@@ -280,6 +299,11 @@ class MissingParametersSection:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report a callable or a class whose parameters have no Parameters section.
+
+        A constructor is not reported when the docstring of its class holds the section. The options
+        decide whether tests and non-public symbols are evaluated.
+        """
         if target.is_test_target and not context.policy.options.get(
             _INCLUDE_TEST_FUNCTIONS_OPTION, False
         ):
@@ -397,7 +421,11 @@ class MissingModuleInventory:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report a module with many public symbols whose docstring does not list them.
 
+        The classes and the functions are counted separately, and each group requires its section
+        from ``inventory_threshold`` symbols on.
+        """
         threshold = cast(int, context.policy.options["inventory_threshold"])
 
         public_classes = sum(
@@ -466,6 +494,10 @@ class MissingAttributesSection:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
+        """Report a class with public attributes whose docstring has no Attributes section.
+
+        The options decide whether tests, non-public classes and data classes are evaluated.
+        """
         if target.is_test_target and not context.policy.options[_INCLUDE_TEST_FUNCTIONS_OPTION]:
             return ()
         if (
@@ -518,7 +550,7 @@ class ParamsInInitNotClass:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
-
+        """Report a class whose parameters are documented by its constructor only."""
         constructor = target.related.constructor
         if constructor is None:
             return ()
@@ -567,7 +599,7 @@ class MissingDeprecationDirective:
         target: LintTarget,
         context: RuleContext,
     ) -> tuple[Diagnostic, ...]:
-
+        """Report a symbol that a decorator marks as deprecated, unlike its docstring."""
         has_deprecated_decorator = any("deprecated" in dec.lower() for dec in target.decorators)
         if not has_deprecated_decorator:
             return ()
@@ -578,7 +610,7 @@ class MissingDeprecationDirective:
                     self,
                     target,
                     context,
-                    "Deprecated public API is missing a deprecation directive " "in its docstring.",
+                    "Deprecated public API is missing a deprecation directive in its docstring.",
                 ),
             )
         return ()

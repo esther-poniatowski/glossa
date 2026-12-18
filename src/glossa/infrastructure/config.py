@@ -34,7 +34,7 @@ ROOT_VARIABLE = "GLOSSA_ROOT"
 """Environment variable naming the root when ``--root`` is absent."""
 
 SETTINGS_NAMES: tuple[str, ...] = ("glossa.yml", "glossa.toml")
-"""Names of the configuration file: one in YAML, one in TOML."""
+"""Names of the configuration file, one in YAML and one in TOML."""
 
 SETTINGS_FOLDER = Path("config", "tools")
 """Folder below the root that may hold the configuration file."""
@@ -97,6 +97,25 @@ def resolve_root(
 
 
 def _existing_folder(path: Path, source: str) -> Path:
+    """Return the absolute path of a folder that must exist.
+
+    Parameters
+    ----------
+    path : Path
+        Path of the folder.
+    source : str
+        Option or variable that names the folder, for the error message.
+
+    Returns
+    -------
+    Path
+        Absolute path, without symbolic links.
+
+    Raises
+    ------
+    ConfigurationError
+        If the path is not a folder.
+    """
     resolved = path.resolve()
     if not resolved.is_dir():
         raise ConfigurationError(f"The root named by {source} is not a folder: {path}")
@@ -147,6 +166,24 @@ class ConfigLoader:
         return {}
 
     def _load_file(self, path: Path) -> dict[str, object]:
+        """Parse a configuration file, in TOML or in YAML according to its extension.
+
+        Parameters
+        ----------
+        path : Path
+            Path of the file.
+
+        Returns
+        -------
+        dict[str, object]
+            Raw configuration, empty for an empty file.
+
+        Raises
+        ------
+        ConfigurationError
+            If the extension is unknown, if the file cannot be read or parsed, or if its top level
+            is not a mapping.
+        """
         try:
             if path.suffix == ".toml":
                 with path.open("rb") as fh:

@@ -42,6 +42,7 @@ class EmptyDocstring:
     )
 
     def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+        """Report a docstring whose body holds only blanks."""
         if target.raw_docstring is None:
             return ()
 
@@ -109,6 +110,10 @@ class TrivialDunderDocstring:
     )
 
     def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+        """Report a special method whose summary only restates its name.
+
+        The option ``trivial_dunder_allowlist`` holds the methods that are not evaluated.
+        """
         include_non_public = context.policy.options["include_non_public_helpers"]
         if not include_non_public and target.visibility is not Visibility.PUBLIC:
             return ()
@@ -160,6 +165,10 @@ class RedundantReturnsNone:
     )
 
     def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+        """Report a Returns section that documents only None, with the fix that removes it.
+
+        The callable must return no value, or be annotated with None.
+        """
         if target.docstring is None:
             return ()
         sig = target.signature
@@ -230,6 +239,7 @@ class RstNoteWarningDirective:
     )
 
     def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+        """Report each ``.. note::`` or ``.. warning::`` directive, and name its section."""
         if target.docstring is None:
             return ()
         all_lines = target.docstring.all_text_lines()
@@ -242,8 +252,8 @@ class RstNoteWarningDirective:
                 self,
                 target,
                 context,
-                f"Use a NumPy-style '{_DIRECTIVE_TO_SECTION.get(d, d.capitalize())}' section instead of "
-                f"the RST '.. {d}::' directive.",
+                f"Use a NumPy-style '{_DIRECTIVE_TO_SECTION.get(d, d.capitalize())}' section "
+                f"instead of the RST '.. {d}::' directive.",
             )
             for d in directives
         )

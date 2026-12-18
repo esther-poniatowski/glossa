@@ -70,11 +70,37 @@ def _filter_params(
     params: tuple[ParameterFact, ...],
     target: LintTarget,
 ) -> tuple[ParameterFact, ...]:
+    """Remove the parameters that a docstring does not document, such as ``self``.
+
+    Parameters
+    ----------
+    params : tuple[ParameterFact, ...]
+        Parameters of a signature.
+    target : LintTarget
+        Symbol that determines the excluded names.
+
+    Returns
+    -------
+    tuple[ParameterFact, ...]
+        Documentable parameters, in the order of the signature.
+    """
     excluded = _excluded_names(target)
     return tuple(p for p in params if p.name not in excluded)
 
 
 def _sig_param_names(target: LintTarget) -> frozenset[str]:
+    """Return the names of the documentable parameters in the signature of a symbol.
+
+    Parameters
+    ----------
+    target : LintTarget
+        Symbol to read.
+
+    Returns
+    -------
+    frozenset[str]
+        Names, empty when the symbol has no signature.
+    """
     if target.signature is None:
         return frozenset()
     excluded = _excluded_names(target)
@@ -82,6 +108,18 @@ def _sig_param_names(target: LintTarget) -> frozenset[str]:
 
 
 def _constructor_param_names(target: LintTarget) -> frozenset[str]:
+    """Return the names of the documentable parameters of the constructor of a class.
+
+    Parameters
+    ----------
+    target : LintTarget
+        Class to read.
+
+    Returns
+    -------
+    frozenset[str]
+        Names, empty when the class defines no constructor.
+    """
     constructor = target.related.constructor
     if constructor is None or constructor.signature is None:
         return frozenset()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from typing import Callable
 
 from glossa.domain.contracts import (
     CALLABLE_AND_CLASS_KINDS,
@@ -15,8 +16,8 @@ from glossa.domain.contracts import (
     Severity,
     TargetKind,
 )
-from glossa.domain.models import TypedEntry, TypedSection, TypedSectionKind
-from glossa.domain.rules import RuleContext, RuleMetadata, make_diagnostic
+from glossa.domain.models import TypedEntry, TypedSectionKind
+from glossa.domain.rules import Rule, RuleContext, RuleMetadata, make_diagnostic
 from glossa.domain.rules._parameters import documentable_params
 
 _GROUP = "typed-entries"
@@ -151,7 +152,7 @@ def _make_entry_fix(
 
 
 def _check_missing_types(
-    rule,
+    rule: Rule,
     target: LintTarget,
     context: RuleContext,
     section_kind: TypedSectionKind,
@@ -188,11 +189,11 @@ def _enclosing_class_name(target: LintTarget) -> str | None:
 
 
 def _check_mismatched_types(
-    rule,
+    rule: Rule,
     target: LintTarget,
     context: RuleContext,
     entries_with_annotation: list[tuple[TypedEntry, str]],
-    message_fn,
+    message_fn: Callable[[TypedEntry, str], str],
     affected_rules: tuple[str, ...],
 ) -> tuple[Diagnostic, ...]:
     """Check for entries whose type does not match the annotation."""
@@ -254,7 +255,7 @@ def _param_entries_with_annotation(target: LintTarget) -> list[tuple[TypedEntry,
     return result if result else None
 
 
-_GENERATOR_RE = re.compile(r"^(?:collections\.abc\.)?" r"(?:Async)?(?:Generator|Iterator)\[(.+)\]$")
+_GENERATOR_RE = re.compile(r"^(?:collections\.abc\.)?(?:Async)?(?:Generator|Iterator)\[(.+)\]$")
 
 
 def _extract_yield_type(annotation: str) -> str:
@@ -318,6 +319,7 @@ class MissingParamType:
     )
 
     def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+        """Report each documented parameter without a type, when the signature annotates it."""
         pairs = _param_entries_with_annotation(target)
         if pairs is None:
             return ()
@@ -350,6 +352,7 @@ class ParamTypeMismatch:
     )
 
     def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+        """Report each documented parameter whose type differs from its annotation."""
         pairs = _param_entries_with_annotation(target)
         if pairs is None:
             return ()
@@ -359,7 +362,7 @@ class ParamTypeMismatch:
             context,
             entries_with_annotation=pairs,
             message_fn=lambda e, a: (
-                f"Parameter '{e.name}' type '{e.type_text}'" f" does not match annotation '{a}'"
+                f"Parameter '{e.name}' type '{e.type_text}' does not match annotation '{a}'"
             ),
             affected_rules=("param-type-mismatch",),
         )
@@ -383,6 +386,7 @@ class MissingReturnType:
     )
 
     def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+        """Report each entry of the Returns section without a type, when the return is annotated."""
         pairs = _section_entries_with_annotation(target, TypedSectionKind.RETURNS)
         if pairs is None:
             return ()
@@ -415,6 +419,7 @@ class ReturnTypeMismatch:
     )
 
     def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+        """Report each entry of the Returns section whose type differs from the annotation."""
         pairs = _section_entries_with_annotation(target, TypedSectionKind.RETURNS)
         if pairs is None:
             return ()
@@ -448,6 +453,10 @@ class YieldTypeMismatch:
     )
 
     def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+        """Report each entry of the Yields section without a type, or with another than annotated.
+
+        The type is compared with the first argument of the annotated generator or iterator.
+        """
         pairs = _section_entries_with_annotation(target, TypedSectionKind.YIELDS)
         if pairs is None:
             return ()
@@ -489,6 +498,7 @@ class MissingAttributeType:
     )
 
     def evaluate(self, target: LintTarget, context: RuleContext) -> tuple[Diagnostic, ...]:
+        """Report each documented attribute without a type, when the class annotates it."""
         if target.docstring is None:
             return ()
         attrs_section = target.docstring.typed_section(TypedSectionKind.ATTRIBUTES)

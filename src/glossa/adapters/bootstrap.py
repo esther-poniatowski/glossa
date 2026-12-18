@@ -1,3 +1,5 @@
+"""Assembly of the service from its configuration, its ports and its rules."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -5,6 +7,7 @@ from pathlib import Path
 from glossa.application.configuration import GlossaConfig, resolve_config
 from glossa.application.registry import RuleRegistry, build_builtin_registry
 from glossa.application.service import GlossaService
+from glossa.domain.rules import Rule
 from glossa.errors import ConfigurationError
 from glossa.infrastructure.config import ConfigLoader
 from glossa.infrastructure.discovery import FileDiscovery
@@ -32,7 +35,7 @@ def bootstrap(
     registry = build_builtin_registry()
     plugin_loader = EntryPointPluginLoader()
     plugin_providers = plugin_loader.load_plugins()
-    plugin_rules: list[object] = []
+    plugin_rules: list[Rule] = []
     for provider in plugin_providers:
         plugin_rules.extend(provider.load_rules())
     if plugin_rules:

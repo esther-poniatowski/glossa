@@ -7,11 +7,18 @@ from enum import Enum
 
 from glossa.application.configuration import GlossaConfig
 from glossa.application.linting import AnalyzedFile, AnalyzedTarget
-from glossa.domain.contracts import EditKind, FixPlan, SourceRef
+from glossa.domain.contracts import EditKind, ExtractedDocstring, FixPlan, SourceRef
 from glossa.domain.fixes import intervals_overlap
 
 
 class FixRejectionReason(Enum):
+    """Cause for which a fix is not applied.
+
+    ``CONFLICT`` designates an overlap with a fix already accepted, ``UNSUPPORTED`` a fix whose
+    target or whose span is missing, and ``VALIDATION_FAILED`` an edited source that still has the
+    issue.
+    """
+
     CONFLICT = "conflict"
     UNSUPPORTED = "unsupported"
     VALIDATION_FAILED = "validation_failed"
@@ -19,6 +26,8 @@ class FixRejectionReason(Enum):
 
 @dataclass(frozen=True)
 class FixRejection:
+    """Fix that was not applied, with the cause and its explanation."""
+
     plan: FixPlan
     reason: FixRejectionReason
     details: str
@@ -36,6 +45,8 @@ class FixTransformation:
 
 @dataclass(frozen=True)
 class FixResult:
+    """Outcome of the fixes of one file, after the validation of the edited source."""
+
     source_id: str
     applied: tuple[FixPlan, ...]
     rejected: tuple[FixRejection, ...]
@@ -44,6 +55,8 @@ class FixResult:
 
 @dataclass(frozen=True)
 class _SourceEdit:
+    """Edit located by its offsets in the whole source text."""
+
     kind: EditKind
     start_offset: int
     end_offset: int
@@ -52,6 +65,8 @@ class _SourceEdit:
 
 @dataclass(frozen=True)
 class _ResolvedFixPlan:
+    """Fix whose edits are located in the whole source text."""
+
     plan: FixPlan
     target: SourceRef
     edits: tuple[_SourceEdit, ...]
@@ -59,7 +74,8 @@ class _ResolvedFixPlan:
 
 def apply_fixes(
     analyzed_files: tuple[AnalyzedFile, ...],
-    config: GlossaConfig,
+    # Public parameter: the service applies the policy of the configuration to the result.
+    config: GlossaConfig,  # pylint: disable=unused-argument
 ) -> tuple[FixTransformation, ...]:
     """Compute source-level fixes for analyzed files without applying or validating them."""
     results: list[FixTransformation] = []
@@ -136,6 +152,20 @@ def apply_fixes(
 
 
 def _find_target(analyzed_file: AnalyzedFile, target_ref: SourceRef) -> AnalyzedTarget | None:
+    """Return the analyzed target that a reference designates.
+
+    Parameters
+    ----------
+    analyzed_file : AnalyzedFile
+        File to search.
+    target_ref : SourceRef
+        Reference of the target.
+
+    Returns
+    -------
+    AnalyzedTarget | None
+        The target, or None when the file holds no target with this reference.
+    """
     for target in analyzed_file.targets:
         if target.lint_target.ref == target_ref:
             return target
@@ -144,9 +174,30 @@ def _find_target(analyzed_file: AnalyzedFile, target_ref: SourceRef) -> Analyzed
 
 def _resolve_fix_plan(
     source_text: str,
-    docstring,
+    docstring: ExtractedDocstring,
     plan: FixPlan,
 ) -> _ResolvedFixPlan:
+    """Convert the edits of a fix from offsets in the docstring to offsets in the source text.
+
+    Parameters
+    ----------
+    source_text : str
+        Text of the file.
+    docstring : ExtractedDocstring
+        Docstring to which the edits apply.
+    plan : FixPlan
+        Fix to convert.
+
+    Returns
+    -------
+    _ResolvedFixPlan
+        The fix with its edits located in the source text.
+
+    Raises
+    ------
+    ValueError
+        If an edit has no span.
+    """
     line_offsets = _line_offsets(source_text)
     body_start = _offset_for_position(
         line_offsets,
@@ -179,6 +230,20 @@ def _resolve_fix_plan(
 def _partition_conflicts(
     plans: tuple[_ResolvedFixPlan, ...],
 ) -> tuple[tuple[_ResolvedFixPlan, ...], tuple[FixRejection, ...]]:
+    """Separate the fixes that can be applied together from those that overlap them.
+
+    The first fix of an overlapping group is accepted, and each later one is rejected.
+
+    Parameters
+    ----------
+    plans : tuple[_ResolvedFixPlan, ...]
+        Fixes of one file, in the order of their diagnostics.
+
+    Returns
+    -------
+    tuple[tuple[_ResolvedFixPlan, ...], tuple[FixRejection, ...]]
+        The accepted fixes, and the rejections of the others.
+    """
     accepted: list[_ResolvedFixPlan] = []
     rejected: list[FixRejection] = []
 
@@ -206,6 +271,22 @@ def _edits_overlap(a: _SourceEdit, b: _SourceEdit) -> bool:
 
 
 def _apply_source_edits(source_text: str, edits: tuple[_SourceEdit, ...]) -> str:
+    """Apply edits to a source text, from the last one to the first one.
+
+    This order keeps the offsets of the remaining edits valid.
+
+    Parameters
+    ----------
+    source_text : str
+        Text to edit.
+    edits : tuple[_SourceEdit, ...]
+        Edits without overlap.
+
+    Returns
+    -------
+    str
+        The edited text.
+    """
     ordered = sorted(edits, key=lambda edit: edit.start_offset, reverse=True)
     result = source_text
     for edit in ordered:
@@ -219,6 +300,18 @@ def _apply_source_edits(source_text: str, edits: tuple[_SourceEdit, ...]) -> str
 
 
 def _line_offsets(source_text: str) -> list[int]:
+    """Return the offset at which each line of a source text starts.
+
+    Parameters
+    ----------
+    source_text : str
+        Text to scan.
+
+    Returns
+    -------
+    list[int]
+        One offset per line, the first one being 0.
+    """
     offsets = [0]
     for idx, char in enumerate(source_text):
         if char == "\n":

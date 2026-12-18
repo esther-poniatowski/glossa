@@ -1,3 +1,5 @@
+"""Correspondence between the clauses of the docstring guide and the rules that enforce them."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -6,6 +8,11 @@ from typing import Literal
 
 @dataclass(frozen=True)
 class TraceEntry:
+    """Clause of the guide with the way in which it is enforced.
+
+    `coverage` names the rules that enforce the clause, or the reason for which it is out of scope.
+    """
+
     guide_clause: str
     status: Literal["enforced", "enforced_via_config", "out_of_scope"]
     coverage: tuple[str, ...]
