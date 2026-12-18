@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import Callable
 
+from glossa.domain._type_text import split_top_level_commas
 from glossa.domain.contracts import (
     CALLABLE_AND_CLASS_KINDS,
     CALLABLE_TARGET_KINDS,
@@ -66,21 +67,7 @@ def _types_match(
 
     def _normalize_union(t: str) -> str:
         if t.startswith("Union[") and t.endswith("]"):
-            inner = t[len("Union[") : -1]
-            # Split on top-level commas, respecting bracket nesting.
-            parts: list[str] = []
-            depth = 0
-            start = 0
-            for i, ch in enumerate(inner):
-                if ch in "([{":
-                    depth += 1
-                elif ch in ")]}":
-                    depth = max(depth - 1, 0)
-                elif ch == "," and depth == 0:
-                    parts.append(inner[start:i].strip())
-                    start = i + 1
-            parts.append(inner[start:].strip())
-            return " | ".join(parts)
+            return " | ".join(split_top_level_commas(t[len("Union[") : -1]))
         return t
 
     doc_norm = _normalize_union(_normalize_optional(doc_piped))
@@ -268,17 +255,7 @@ def _extract_yield_type(annotation: str) -> str:
     m = _GENERATOR_RE.match(annotation.strip())
     if m is None:
         return annotation
-    inner = m.group(1)
-    # Extract the first type argument, respecting bracket nesting.
-    depth = 0
-    for i, ch in enumerate(inner):
-        if ch in "([{":
-            depth += 1
-        elif ch in ")]}":
-            depth = max(depth - 1, 0)
-        elif ch == "," and depth == 0:
-            return inner[:i].strip()
-    return inner.strip()
+    return split_top_level_commas(m.group(1), maxsplit=1)[0]
 
 
 def _section_entries_with_annotation(

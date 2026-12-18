@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass
 from typing import Callable, Literal, Mapping
 
+from glossa.domain._type_text import split_top_level_commas
 from glossa.domain.models import (
     DeprecationDirective,
     DocstringSpan,
@@ -91,20 +92,9 @@ _MULTI_NAME_TYPED_RE = re.compile(
 
 
 def _split_type_default(text: str) -> tuple[str, str | None]:
-    """Split a type string into type and optional default, respecting brackets.
-
-    Commas inside balanced brackets (``[]``, ``()``, ``{}``) are not treated
-    as separators.  Only the first top-level comma is used as the split point.
-    """
-    depth = 0
-    for i, ch in enumerate(text):
-        if ch in "([{":
-            depth += 1
-        elif ch in ")]}":
-            depth = max(depth - 1, 0)
-        elif ch == "," and depth == 0:
-            return text[:i].strip(), text[i + 1 :].strip()
-    return text.strip(), None
+    """Split a type string into type and optional default, at the first comma outside brackets."""
+    type_text, *default = split_top_level_commas(text, maxsplit=1)
+    return type_text, default[0] if default else None
 
 
 # ---------------------------------------------------------------------------
