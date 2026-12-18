@@ -63,13 +63,6 @@ _INVENTORY_SECTION_TITLES: dict[str, InventorySectionKind] = {
 
 _SEE_ALSO_TITLE = "See Also"
 
-_ALL_KNOWN_TITLES = (
-    set(_TYPED_SECTION_TITLES)
-    | set(_PROSE_SECTION_TITLES)
-    | set(_INVENTORY_SECTION_TITLES)
-    | {_SEE_ALSO_TITLE}
-)
-
 # Pattern for section underlines: dashes only, at least 3.
 _UNDERLINE_RE = re.compile(r"^\s*-{3,}\s*$")
 
@@ -104,9 +97,14 @@ def _split_type_default(text: str) -> tuple[str, str | None]:
 
 @dataclass(frozen=True)
 class SectionParseContext:
-    """Bundled context passed to section parse functions."""
+    """Bundled context passed to section parse functions.
+
+    `canonical_title` is the built-in title for which `title` stands: the same title, unless the
+    configuration declares `title` as an alias.
+    """
 
     title: str
+    canonical_title: str
     body_lines: list[str]
     title_span: DocstringSpan
     underline_span: DocstringSpan
@@ -575,7 +573,7 @@ def _parse_typed_section(ctx: SectionParseContext) -> TypedSection:
     TypedSection
         Section of the kind that the title names, with its title as written.
     """
-    kind = _TYPED_SECTION_TITLES[ctx.title]
+    kind = _TYPED_SECTION_TITLES[ctx.canonical_title]
     entries = _parse_typed_entries(ctx.body_lines, kind, ctx.all_lines, ctx.body_start)
     return TypedSection(
         kind=kind,
@@ -600,7 +598,7 @@ def _parse_prose_section(ctx: SectionParseContext) -> ProseSection:
     ProseSection
         Section of the kind that the title names, whose lines lose their trailing blanks.
     """
-    kind = _PROSE_SECTION_TITLES[ctx.title]
+    kind = _PROSE_SECTION_TITLES[ctx.canonical_title]
     return ProseSection(
         kind=kind,
         title_span=ctx.title_span,
@@ -623,7 +621,7 @@ def _parse_inventory_section(ctx: SectionParseContext) -> InventorySection:
     InventorySection
         Section of the kind that the title names.
     """
-    kind = _INVENTORY_SECTION_TITLES[ctx.title]
+    kind = _INVENTORY_SECTION_TITLES[ctx.canonical_title]
     items = _parse_inventory_items(ctx.body_lines, ctx.all_lines, ctx.body_start)
     return InventorySection(
         kind=kind,
@@ -680,35 +678,31 @@ _BUILTIN_SECTION_PARSERS: list[_SectionParser] = [
 ]
 
 
-def _build_dispatch(
-    section_aliases: Mapping[str, str] | None = None,
-) -> dict[str, _SectionParseFunc]:
-    """Return a title → parse-function dict from built-ins plus aliases."""
-    dispatch: dict[str, _SectionParseFunc] = {}
-    for entry in _BUILTIN_SECTION_PARSERS:
-        for title in entry.titles:
-            dispatch[title] = entry.parse
-    if section_aliases:
-        for alias, target in section_aliases.items():
-            if target in dispatch:
-                dispatch[alias] = dispatch[target]
-    return dispatch
+_BUILTIN_DISPATCH: Mapping[str, _SectionParseFunc] = {
+    title: entry.parse for entry in _BUILTIN_SECTION_PARSERS for title in entry.titles
+}
 
 
-def _register_aliases(section_aliases: Mapping[str, str]) -> None:
-    """Register user-defined section aliases into the title lookup dicts.
+def _canonical_titles(section_aliases: Mapping[str, str] | None = None) -> dict[str, str]:
+    """Return the built-in title for which each known title stands.
 
-    Must be called before parsing so that section parse functions can
-    resolve the kind of aliased titles.
+    The result belongs to one parse, so the aliases of a configuration do not reach the next one.
+
+    Parameters
+    ----------
+    section_aliases : Mapping[str, str] | None
+        Title for which each alias stands: a built-in title, or an alias declared before.
+
+    Returns
+    -------
+    dict[str, str]
+        Built-in titles, which stand for themselves, and aliases of a known title.
     """
-    for alias, target in section_aliases.items():
-        if target in _TYPED_SECTION_TITLES:
-            _TYPED_SECTION_TITLES[alias] = _TYPED_SECTION_TITLES[target]
-        elif target in _PROSE_SECTION_TITLES:
-            _PROSE_SECTION_TITLES[alias] = _PROSE_SECTION_TITLES[target]
-        elif target in _INVENTORY_SECTION_TITLES:
-            _INVENTORY_SECTION_TITLES[alias] = _INVENTORY_SECTION_TITLES[target]
-        _ALL_KNOWN_TITLES.add(alias)
+    canonical = {title: title for title in _BUILTIN_DISPATCH}
+    for alias, target in (section_aliases or {}).items():
+        if target in canonical:
+            canonical[alias] = canonical[target]
+    return canonical
 
 
 # ---------------------------------------------------------------------------
@@ -826,14 +820,15 @@ def parse_docstring(
         Any string prefix (e.g. ``"r"``).
     indentation : str
         The indentation of the docstring within its source file.
+    section_aliases : Mapping[str, str] | None
+        Known title for which each custom section title stands, in this parse only.
+
     Returns
     -------
     ParsedDocstring
         The parsed docstring with syntax, summary, sections, and issues.
     """
-    if section_aliases:
-        _register_aliases(section_aliases)
-    dispatch = _build_dispatch(section_aliases)
+    canonical_titles = _canonical_titles(section_aliases)
 
     if not body.strip():
         syntax = DocstringSyntax(
@@ -925,10 +920,11 @@ def parse_docstring(
             body_lines.pop()
         section_span = _span_of_lines(lines, sec_start, sec_end)
 
-        parse_fn = dispatch.get(title)
-        if parse_fn is not None:
+        canonical_title = canonical_titles.get(title)
+        if canonical_title is not None:
             ctx = SectionParseContext(
                 title=title,
+                canonical_title=canonical_title,
                 body_lines=body_lines,
                 title_span=title_span,
                 underline_span=underline_span,
@@ -936,7 +932,7 @@ def parse_docstring(
                 all_lines=lines,
                 body_start=body_start,
             )
-            sections.append(parse_fn(ctx))
+            sections.append(_BUILTIN_DISPATCH[canonical_title](ctx))
         else:
             sections.append(
                 UnknownSection(

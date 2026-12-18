@@ -1,5 +1,7 @@
 """Comprehensive tests for glossa.domain.parsing.parse_docstring."""
 
+import pytest
+
 from glossa.domain.parsing import parse_docstring
 from glossa.domain.models import (
     TypedSection,
@@ -605,3 +607,37 @@ def test_usage_section():
     section = result.sections[0]
     assert isinstance(section, ProseSection)
     assert section.kind is ProseSectionKind.USAGE
+
+
+def _parse_remarks(**options):
+    return parse_docstring(
+        body="Summary.\n\nRemarks\n-------\nSome text.\n",
+        quote='"""',
+        string_prefix="",
+        indentation="    ",
+        **options,
+    ).sections[0]
+
+
+@pytest.mark.parametrize("target", ["Notes", "Returns", "Classes", "See Also"])
+def test_section_aliases_hold_for_one_parse(target):
+    """An alias is unknown to a later parse that does not declare it."""
+    aliased = _parse_remarks(section_aliases={"Remarks": target})
+    assert not isinstance(aliased, UnknownSection)
+    assert isinstance(_parse_remarks(), UnknownSection)
+
+
+def test_alias_of_a_built_in_title_holds_for_one_parse():
+    """An alias that replaces a built-in title leaves this title to later parses."""
+
+    def parse_usage(**options):
+        return parse_docstring(
+            body="Summary.\n\nUsage\n-----\nSome text.\n",
+            quote='"""',
+            string_prefix="",
+            indentation="    ",
+            **options,
+        ).sections[0]
+
+    assert parse_usage(section_aliases={"Usage": "Examples"}).kind is ProseSectionKind.EXAMPLES
+    assert parse_usage().kind is ProseSectionKind.USAGE
