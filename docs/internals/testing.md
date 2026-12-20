@@ -20,8 +20,7 @@ Testing follows the layer boundaries and directly targets the risky rules.
 
 ## Infrastructure Tests
 
-- extraction tests for modules, classes, nested classes, properties, generators,
-  decorators, overloads, `*args`, and `**kwargs`
+- extraction tests for modules, classes, nested classes, properties, generators, decorators, overloads, `*args`, and `**kwargs`
 - config loader tests for both file formats
 - plugin loader contract tests
 

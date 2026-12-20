@@ -1,8 +1,6 @@
 # Architecture
 
-Glossa follows a four-layer architecture with strict dependency direction. Each
-layer depends only on the layers below it, maximizing testability and
-extensibility.
+Glossa follows a four-layer architecture with strict dependency direction. Each layer depends only on the layers below it, maximizing testability and extensibility.
 
 ## Layer Diagram
 
@@ -16,8 +14,7 @@ Adapters -> Application -> Domain
 
 ## Domain (`glossa/domain/`)
 
-Pure logic. No filesystem access, no environment access, no logging, no `Path`,
-no `ast.AST`, and no hidden mutable state.
+Pure logic. No filesystem access, no environment access, no logging, no `Path`, no `ast.AST`, and no hidden mutable state.
 
 | Module | Responsibility |
 | ------ | -------------- |
@@ -29,8 +26,7 @@ no `ast.AST`, and no hidden mutable state.
 
 ## Application (`glossa/application/`)
 
-Use-case orchestration. The application layer owns the contracts that
-infrastructure must satisfy and assembles the pure inputs consumed by the domain.
+Use-case orchestration. The application layer owns the contracts that infrastructure must satisfy and assembles the pure inputs consumed by the domain.
 
 | Module | Responsibility |
 | ------ | -------------- |
@@ -43,8 +39,7 @@ infrastructure must satisfy and assembles the pure inputs consumed by the domain
 
 ## Infrastructure (`glossa/infrastructure/`)
 
-Performs effects. Infrastructure implements application-defined protocols and
-stops at explicit DTO boundaries.
+Performs effects. Infrastructure implements application-defined protocols and stops at explicit DTO boundaries.
 
 | Module | Responsibility |
 | ------ | -------------- |
@@ -56,8 +51,7 @@ stops at explicit DTO boundaries.
 
 ## Adapters (`glossa/adapters/`)
 
-Translate external inputs and outputs. Adapters may depend on concrete
-application services but contain no business logic.
+Translate external inputs and outputs. Adapters may depend on concrete application services but contain no business logic.
 
 | Module | Responsibility |
 | ------ | -------------- |
@@ -69,29 +63,19 @@ application services but contain no business logic.
 
 This boundary is strict:
 
-- **Infrastructure extraction ends** when `extraction.py` emits immutable
-  `ExtractedTarget` DTOs. These DTOs may contain raw docstring text,
-  docstring-local formatting metadata, signature facts, control-flow facts, and
-  source spans.
-- **Domain parsing begins** when `parsing.py` receives only raw docstring text
-  and docstring-local metadata from an `ExtractedDocstring` DTO. No `ast.AST`,
-  `Path`, or file handles cross into the domain.
+- **Infrastructure extraction ends** when `extraction.py` emits immutable `ExtractedTarget` DTOs. These DTOs may contain raw docstring text, docstring-local formatting metadata, signature facts, control-flow facts, and source spans.
+- **Domain parsing begins** when `parsing.py` receives only raw docstring text and docstring-local metadata from an `ExtractedDocstring` DTO. No `ast.AST`, `Path`, or file handles cross into the domain.
 
-AST processing never appears in rules. Rules operate only on pure `LintTarget`
-instances assembled by the application layer.
+AST processing never appears in rules. Rules operate only on pure `LintTarget` instances assembled by the application layer.
 
 ## Design Principles
 
 - **Single responsibility** -- each module addresses one concern.
-- **Dependency inversion** -- upper layers depend on abstractions defined in the
-  application layer, not on concrete infrastructure.
-- **Extensible rules** -- each rule is a self-contained unit registered in an
-  explicit registry. Adding a rule requires no modification to existing code.
-- **Configurable policies** -- the application layer resolves rule selection,
-  severity overrides, and fix strategies from a merged configuration.
+- **Dependency inversion** -- upper layers depend on abstractions defined in the application layer, not on concrete infrastructure.
+- **Extensible rules** -- each rule is a self-contained unit registered in an explicit registry. Adding a rule requires no modification to existing code.
+- **Configurable policies** -- the application layer resolves rule selection, severity overrides, and fix strategies from a merged configuration.
 
-For the full design rationale, see the
-[Design Principles](design-principles.md).
+For the full design rationale, see the [Design Principles](design-principles.md).
 
 ## Dependencies
 
@@ -105,5 +89,4 @@ For the full design rationale, see the
 | `rich` | Text formatter adapter |
 | `importlib.metadata` (stdlib) | Plugin entry point discovery |
 
-No parser generator or AST wrapper is required for v1. If this changes, the new
-dependency must preserve the layer boundary rules described above.
+No parser generator or AST wrapper is required for v1. If this changes, the new dependency must preserve the layer boundary rules described above.

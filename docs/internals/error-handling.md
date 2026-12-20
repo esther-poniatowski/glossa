@@ -1,8 +1,6 @@
 # Error Handling and Robustness
 
-Operational failures are not lint diagnostics. They are explicit tool errors with
-a structured exception hierarchy, defined failure semantics, and deterministic exit
-codes.
+Operational failures are not lint diagnostics. They are explicit tool errors with a structured exception hierarchy, defined failure semantics, and deterministic exit codes.
 
 ## Exception Hierarchy
 
@@ -21,14 +19,11 @@ class PluginLoadError(GlossaError): ...
 ## Failure Semantics
 
 - **Configuration and bootstrap failures** are fatal and stop the run immediately.
-- **Per-file extraction or parse failures** are non-fatal by default. Glossa records
-  an operational error for that file, continues processing other files, and exits with
-  status 2.
+- **Per-file extraction or parse failures** are non-fatal by default. Glossa records an operational error for that file, continues processing other files, and exits with status 2.
 - **Rule execution failures** are treated as bugs and surfaced as operational errors.
 - **Fix validation failures** leave the original file unchanged.
 
-Malformed docstrings that can still be lexed become `ParseIssue` values and may also
-trigger diagnostics. Only unrecoverable parser failures become `DocstringParseError`.
+Malformed docstrings that can still be lexed become `ParseIssue` values and may also trigger diagnostics. Only unrecoverable parser failures become `DocstringParseError`.
 
 ## Exit Codes
 

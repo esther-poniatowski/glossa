@@ -1,15 +1,12 @@
 # Docstring Guide
 
-Canonical docstring conventions for all Python projects in the ecosystem. Based on
-NumPy-style docstrings (Napoleon with `napoleon_numpy_docstring = True`,
-`napoleon_google_docstring = False`).
+Canonical docstring conventions for all Python projects in the ecosystem. Based on NumPy-style docstrings (Napoleon with `napoleon_numpy_docstring = True`, `napoleon_google_docstring = False`).
 
 ## 1. General Rules
 
 ### 1.1 Format
 
-All docstrings use NumPy style. This is enforced by the Sphinx Napoleon extension
-configured in every project's `docs/conf.py`.
+All docstrings use NumPy style. This is enforced by the Sphinx Napoleon extension configured in every project's `docs/conf.py`.
 
 ### 1.2 Tone
 
@@ -21,16 +18,11 @@ Use **imperative mood** for summary lines:
 
 The imperative mood follows PEP 257 and the numpydoc standard.
 
-Use **impersonal voice** throughout. Avoid first person ("we compute...") and
-second person ("you can..."). Write "The function computes..." or simply
-"Compute...".
+Use **impersonal voice** throughout. Avoid first person ("we compute...") and second person ("you can..."). Write "The function computes..." or simply "Compute...".
 
 ### 1.3 Types in Docstrings
 
-**Always include types in `Parameters`, `Returns`, `Yields`, and `Attributes`
-sections**, even when the function signature already has type annotations.
-This follows the numpydoc standard, which documents all three sections
-symmetrically as typed entries (`name : type`).
+**Always include types in `Parameters`, `Returns`, `Yields`, and `Attributes` sections**, even when the function signature already has type annotations. This follows the numpydoc standard, which documents all three sections symmetrically as typed entries (`name : type`).
 
 ```python
 def load(path: Path, strict: bool = True) -> Config:
@@ -53,22 +45,16 @@ def load(path: Path, strict: bool = True) -> Config:
 Rationale:
 
 - Matches published numpydoc examples and tooling expectations.
-- Keeps generated documentation readable in contexts where annotations are
-  not displayed exactly as intended by the renderer.
+- Keeps generated documentation readable in contexts where annotations are not displayed exactly as intended by the renderer.
 - Avoids divergence between runtime documentation and numpydoc linting.
 
-Types should be **as precise as possible**. Use the same syntax as in type
-annotations (`str | None`, `list[int]`, `dict[str, Any]`). For default
-values, use the `default` notation: `param : type, default value`.
+Types should be **as precise as possible**. Use the same syntax as in type annotations (`str | None`, `list[int]`, `dict[str, Any]`). For default values, use the `default` notation: `param : type, default value`.
 
 ### 1.4 Minimum Bar
 
-Public modules, public classes, and public functions/methods must have docstrings.
-This is consistent with PEP 257 and numpydoc.
+Public modules, public classes, and public functions/methods must have docstrings. This is consistent with PEP 257 and numpydoc.
 
-Constructor parameters are documented in the **class docstring**, not in
-`__init__`. Napoleon's `napoleon_include_init_with_doc` setting supports either
-convention; this ecosystem uses the class docstring.
+Constructor parameters are documented in the **class docstring**, not in `__init__`. Napoleon's `napoleon_include_init_with_doc` setting supports either convention; this ecosystem uses the class docstring.
 
 The following elements follow **project policy** (not universal standard):
 
@@ -110,13 +96,10 @@ related_module : Related functionality.
 
 - **Always present** for public modules.
 - Use a **one-line summary** followed by an optional extended description.
-- Include a **`Classes` and/or `Functions` inventory** when the module has more
-  than two public symbols. This helps readers navigate without scrolling.
-- Use **RST-style section headers** (`-------`) for the inventory sections.
-  This is the NumPy docstring convention and renders correctly with Napoleon.
+- Include a **`Classes` and/or `Functions` inventory** when the module has more than two public symbols. This helps readers navigate without scrolling.
+- Use **RST-style section headers** (`-------`) for the inventory sections. This is the NumPy docstring convention and renders correctly with Napoleon.
 - Include **`See Also`** to cross-reference related modules when useful.
-- Do **not** include `Examples` in module docstrings unless the module is a
-  top-level API entry point (e.g., `__init__.py`).
+- Do **not** include `Examples` in module docstrings unless the module is a top-level API entry point (e.g., `__init__.py`).
 
 ## 3. Class Docstrings
 
@@ -150,15 +133,10 @@ class Pipeline:
 
 ### 3.2 Rules
 
-- Document **constructor parameters in the class docstring**, not in `__init__`.
-  Either location is valid; this ecosystem uses the class docstring for
-  consistency across all projects.
-- Include **`Attributes`** for public instance attributes that are not constructor
-  parameters, or for attributes whose semantics differ from the parameter name.
-- Include **`Examples`** for classes that serve as primary API entry points or
-  have non-trivial construction patterns.
-- Do **not** document every inherited method. Document only methods that override
-  or extend parent behavior.
+- Document **constructor parameters in the class docstring**, not in `__init__`. Either location is valid; this ecosystem uses the class docstring for consistency across all projects.
+- Include **`Attributes`** for public instance attributes that are not constructor parameters, or for attributes whose semantics differ from the parameter name.
+- Include **`Examples`** for classes that serve as primary API entry points or have non-trivial construction patterns.
+- Do **not** document every inherited method. Document only methods that override or extend parent behavior.
 
 ## 4. Function and Method Docstrings
 
@@ -202,28 +180,15 @@ def resolve(config: Config, overrides: dict[str, Any] | None = None) -> Config:
 ### 4.2 Rules
 
 - **Summary line**: one line, imperative mood, ending with a period.
-- **Extended description**: optional. Include only when the summary is insufficient
-  to understand the function's behavior.
-- **`Parameters`**: required for all public functions with parameters. Always
-  include the type (`name : type`). Describe semantics, not just the type.
-- **`Returns`**: required for all functions that return a value. Include the type
-  as the section entry name (NumPy convention) and a description.
-- **`Raises`**: document exceptions that are **non-obvious or part of the public
-  contract**. The criterion is interface relevance, not exception class. A
-  `ValueError` raised for a predictable misuse mode (e.g., unsupported enum
-  value) is worth documenting; a `TypeError` that arises incidentally from
-  passing the wrong type to a standard library call is not. Domain-specific exceptions
-  (`ConfigError`, `ValidationError`, `BuildError`) should always be documented.
-- **`See Also`**: include for closely related routines, alternative APIs, or
-  companion functions that help navigation — especially those users may not
-  otherwise discover in the same or other submodules.
+- **Extended description**: optional. Include only when the summary is insufficient to understand the function's behavior.
+- **`Parameters`**: required for all public functions with parameters. Always include the type (`name : type`). Describe semantics, not just the type.
+- **`Returns`**: required for all functions that return a value. Include the type as the section entry name (NumPy convention) and a description.
+- **`Raises`**: document exceptions that are **non-obvious or part of the public contract**. The criterion is interface relevance, not exception class. A `ValueError` raised for a predictable misuse mode (e.g., unsupported enum value) is worth documenting; a `TypeError` that arises incidentally from passing the wrong type to a standard library call is not. Domain-specific exceptions (`ConfigError`, `ValidationError`, `BuildError`) should always be documented.
+- **`See Also`**: include for closely related routines, alternative APIs, or companion functions that help navigation — especially those users may not otherwise discover in the same or other submodules.
 - **`Examples`**: include for functions that benefit from usage demonstration (even private helpers if they have non-trivial logic). Use doctest format for code snippets.
-- **`Notes`**: use sparingly for algorithmic explanations, performance
-  characteristics, or important caveats.
-- **Deprecation**: use the `.. deprecated::` directive in a deprecation warning
-  block before the extended summary, per numpydoc convention.
-- **`Warns`**: document warnings emitted at runtime (e.g., `UserWarning`,
-  `DeprecationWarning`), symmetric with `Raises`.
+- **`Notes`**: use sparingly for algorithmic explanations, performance characteristics, or important caveats.
+- **Deprecation**: use the `.. deprecated::` directive in a deprecation warning block before the extended summary, per numpydoc convention.
+- **`Warns`**: document warnings emitted at runtime (e.g., `UserWarning`, `DeprecationWarning`), symmetric with `Raises`.
 - **`Warnings`**: use for prose cautions, pitfalls, or common misuse patterns.
 
 ## 5. Property Docstrings
@@ -238,8 +203,7 @@ def is_valid(self) -> bool:
     """Whether all constraints are satisfied."""
 ```
 
-For properties with non-trivial logic or important caveats, a richer docstring
-with `Returns`, `Raises`, or `Notes` sections is appropriate:
+For properties with non-trivial logic or important caveats, a richer docstring with `Returns`, `Raises`, or `Notes` sections is appropriate:
 
 ```python
 @property
@@ -260,25 +224,18 @@ def engine(self) -> Engine:
 
 ### 5.2 Rules
 
-- A **short declarative summary** ("Whether...", "The current...", "Number of...")
-  is the preferred form for data-like properties.
-- Richer docstrings with `Returns`, `Raises`, or `Notes` sections are acceptable
-  when the property involves computation, side effects, or non-obvious behavior.
-- Properties are documented like attributes by Sphinx autodoc and Napoleon; both
-  short and extended forms render correctly.
+- A **short declarative summary** ("Whether...", "The current...", "Number of...") is the preferred form for data-like properties.
+- Richer docstrings with `Returns`, `Raises`, or `Notes` sections are acceptable when the property involves computation, side effects, or non-obvious behavior.
+- Properties are documented like attributes by Sphinx autodoc and Napoleon; both short and extended forms render correctly.
 
 ## 6. Inline Comments
 
 ### 6.1 Rules
 
-- Use inline comments **only for non-obvious logic**: algorithmic steps,
-  workarounds, performance trade-offs, or domain-specific decisions.
-- Do **not** restate what is trivial from the code. `# Increment counter` above
-  `counter += 1` adds no value.
-- Use **step markers** (`# Step 1: ...`, `# Step 2: ...`) for multi-phase
-  algorithms where the logical flow benefits from explicit segmentation.
-- Prefer self-documenting code (clear variable names, small functions) over
-  compensatory comments.
+- Use inline comments **only for non-obvious logic**: algorithmic steps, workarounds, performance trade-offs, or domain-specific decisions.
+- Do **not** restate what is trivial from the code. `# Increment counter` above `counter += 1` adds no value.
+- Use **step markers** (`# Step 1: ...`, `# Step 2: ...`) for multi-phase algorithms where the logical flow benefits from explicit segmentation.
+- Prefer self-documenting code (clear variable names, small functions) over compensatory comments.
 
 ## 7. Anti-Patterns
 

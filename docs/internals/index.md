@@ -1,7 +1,6 @@
 # Internals
 
-Developer documentation for glossa's architecture and implementation.
-The internals section explains how the tool works, not how to use it.
+Developer documentation for glossa's architecture and implementation. The internals section explains how the tool works, not how to use it.
 
 | Document | Content |
 | -------- | ------- |

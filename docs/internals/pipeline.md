@@ -1,7 +1,6 @@
 # Processing Pipeline
 
-End-to-end flow for both lint and fix modes. Each step feeds into the next; the
-pipeline is orchestrated by the application layer.
+End-to-end flow for both lint and fix modes. Each step feeds into the next; the pipeline is orchestrated by the application layer.
 
 ```text
 1. Bootstrap      Build the application services and explicit rule registry in adapters/bootstrap.py.

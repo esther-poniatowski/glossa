@@ -1,9 +1,6 @@
 # Domain Models
 
-The domain keeps both a lossless syntax-preserving model for safe edit planning and
-a semantic model for rule evaluation. Both views are immutable and share
-docstring-local spans. Duplicate or malformed sections are preserved rather than
-normalized away.
+The domain keeps both a lossless syntax-preserving model for safe edit planning and a semantic model for rule evaluation. Both views are immutable and share docstring-local spans. Duplicate or malformed sections are preserved rather than normalized away.
 
 ## Lossless Docstring Model
 
@@ -23,8 +20,7 @@ class DocstringSyntax:
     trailing_blank_lines: int
 ```
 
-`DocstringSpan` values are relative to `raw_body`, not to filesystem coordinates. This
-keeps the domain pure while still supporting precise edits.
+`DocstringSpan` values are relative to `raw_body`, not to filesystem coordinates. This keeps the domain pure while still supporting precise edits.
 
 ## Semantic Docstring Model
 

@@ -1,9 +1,6 @@
 # Rule Reference
 
-Complete reference for all glossa lint rules. Rules are organized into groups that
-reflect the aspect of docstring quality they target. Rule names follow the pattern
-`<descriptive-slug>`, and rules can be selected or ignored individually or by group
-name (e.g., `presence`, `prose`, `structure`).
+Complete reference for all glossa lint rules. Rules are organized into groups that reflect the aspect of docstring quality they target. Rule names follow the pattern `<descriptive-slug>`, and rules can be selected or ignored individually or by group name (e.g., `presence`, `prose`, `structure`).
 
 ## Presence and Coverage (`presence`)
 
@@ -33,8 +30,7 @@ name (e.g., `presence`, `prose`, `structure`).
 | second-person-voice | Second-person voice in docstring | all | No |
 | markdown-in-docstring | Markdown syntax where RST is required | all | No |
 
-`non-imperative-summary` applies only to callables (function, method, property), not
-to modules or classes.
+`non-imperative-summary` applies only to callables (function, method, property), not to modules or classes.
 
 ## Section Structure and Placement (`structure`)
 
@@ -70,8 +66,7 @@ to modules or classes.
 
 ## Non-Goals
 
-The docstring guide contains conventions that are valuable but not reliably enforceable
-by a static docstring linter. Glossa v1 explicitly does **not** attempt to:
+The docstring guide contains conventions that are valuable but not reliably enforceable by a static docstring linter. Glossa v1 explicitly does **not** attempt to:
 
 - lint inline comments outside docstrings (guide section 6)
 - judge semantic quality of prose beyond rule-specific heuristics

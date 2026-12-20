@@ -1,8 +1,6 @@
 # Core Application Contracts
 
-All cross-layer contracts are immutable and free of infrastructure-specific types.
-These data structures form the communication protocol between glossa's architectural
-layers.
+All cross-layer contracts are immutable and free of infrastructure-specific types. These data structures form the communication protocol between glossa's architectural layers.
 
 ## Shared Value Objects
 
@@ -37,8 +35,7 @@ class Visibility(Enum):
 
 ## Extracted Data From Infrastructure
 
-`ExtractedTarget` is the sole output of infrastructure extraction. The application layer
-owns the type even though infrastructure constructs instances.
+`ExtractedTarget` is the sole output of infrastructure extraction. The application layer owns the type even though infrastructure constructs instances.
 
 ```python
 @dataclass(frozen=True)
@@ -118,8 +115,7 @@ class ExtractedTarget:
 
 ## Pure Lint Input
 
-The application layer resolves related targets, parses docstrings, and produces the
-pure value consumed by rules:
+The application layer resolves related targets, parses docstrings, and produces the pure value consumed by rules:
 
 ```python
 @dataclass(frozen=True)
@@ -146,5 +142,4 @@ class RelatedTargetSnapshot:
     signature: SignatureFacts | None
 ```
 
-Rules see only `LintTarget` plus resolved policy. They never reach into source files
-or AST nodes.
+Rules see only `LintTarget` plus resolved policy. They never reach into source files or AST nodes.
