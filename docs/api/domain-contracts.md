@@ -64,7 +64,7 @@ Region of a source file between two positions.
 
 <a id="glossa.domain.contracts.core.TargetKind"></a>
 
-### *class* glossa.domain.contracts.core.TargetKind(\*values)
+### *class* glossa.domain.contracts.core.TargetKind
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -92,7 +92,7 @@ Kind of a documentable symbol.
 
 <a id="glossa.domain.contracts.core.Visibility"></a>
 
-### *class* glossa.domain.contracts.core.Visibility(\*values)
+### *class* glossa.domain.contracts.core.Visibility
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -115,7 +115,7 @@ final pair closes.
 
 <a id="glossa.domain.contracts.core.Severity"></a>
 
-### *class* glossa.domain.contracts.core.Severity(\*values)
+### *class* glossa.domain.contracts.core.Severity
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -143,7 +143,7 @@ DTOs produced by infrastructure extraction and consumed by the application layer
 
 <a id="glossa.domain.contracts.extraction.Confidence"></a>
 
-### *class* glossa.domain.contracts.extraction.Confidence(\*values)
+### *class* glossa.domain.contracts.extraction.Confidence
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -166,7 +166,7 @@ A `raise` at the first level of a body gives `HIGH`, and one in a conditional bl
 
 <a id="glossa.domain.contracts.extraction.ExceptionEvidence"></a>
 
-### *class* glossa.domain.contracts.extraction.ExceptionEvidence(\*values)
+### *class* glossa.domain.contracts.extraction.ExceptionEvidence
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -622,7 +622,7 @@ options holds the values of all the options that the rule declares.
 
 <a id="glossa.domain.contracts.evaluation.EditKind"></a>
 
-### *class* glossa.domain.contracts.evaluation.EditKind(\*values)
+### *class* glossa.domain.contracts.evaluation.EditKind
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 

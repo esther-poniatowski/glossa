@@ -62,7 +62,7 @@ Form of a docstring in its source, from which its text can be rebuilt without lo
 
 <a id="glossa.domain.models.TypedSectionKind"></a>
 
-### *class* glossa.domain.models.TypedSectionKind(\*values)
+### *class* glossa.domain.models.TypedSectionKind
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -94,7 +94,7 @@ Section whose entries carry a type.
 
 <a id="glossa.domain.models.ProseSectionKind"></a>
 
-### *class* glossa.domain.models.ProseSectionKind(\*values)
+### *class* glossa.domain.models.ProseSectionKind
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -118,7 +118,7 @@ Section whose body is free text.
 
 <a id="glossa.domain.models.InventorySectionKind"></a>
 
-### *class* glossa.domain.models.InventorySectionKind(\*values)
+### *class* glossa.domain.models.InventorySectionKind
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 

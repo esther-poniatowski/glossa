@@ -442,7 +442,7 @@ Source-level fix orchestration.
 
 <a id="glossa.application.fixing.FixRejectionReason"></a>
 
-### *class* glossa.application.fixing.FixRejectionReason(\*values)
+### *class* glossa.application.fixing.FixRejectionReason
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -548,7 +548,7 @@ Typed configuration models and validation.
 
 <a id="glossa.application.configuration.OutputFormat"></a>
 
-### *class* glossa.application.configuration.OutputFormat(\*values)
+### *class* glossa.application.configuration.OutputFormat
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
@@ -564,7 +564,7 @@ Form in which the diagnostics are printed.
 
 <a id="glossa.application.configuration.FixApplyMode"></a>
 
-### *class* glossa.application.configuration.FixApplyMode(\*values)
+### *class* glossa.application.configuration.FixApplyMode
 
 Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
