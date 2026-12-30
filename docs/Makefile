@@ -21,8 +21,11 @@ help:
 	@echo "  html   Generate HTML preview into $(BUILDDIR)/html/"
 	@echo "  clean  Remove generated API docs and build cache"
 
+# The committed pages render the repr of each default value, and the members of a
+# frozenset follow the string hash seed. A fixed seed keeps the pages identical
+# across builds.
 api:
-	$(SPHINXBUILD) -b markdown -d $(BUILDDIR)/doctrees $(SOURCEDIR) $(APIDIR)
+	PYTHONHASHSEED=0 $(SPHINXBUILD) -b markdown -d $(BUILDDIR)/doctrees $(SOURCEDIR) $(APIDIR)
 
 html:
 	$(SPHINXBUILD) -b html -d $(BUILDDIR)/doctrees $(SOURCEDIR) $(BUILDDIR)/html

@@ -143,7 +143,7 @@ Missing public callable docstring.
 
 <a id="glossa.domain.rules.presence.MissingCallableDocstring.metadata"></a>
 
-#### metadata *= RuleMetadata(name='missing-callable-docstring', group='presence', description='Missing public callable docstring.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=False, requires_signature=False, option_schema=(RuleOptionDescriptor(key='include_test_functions', default=False, validator=<function validate_bool>), RuleOptionDescriptor(key='include_private_helpers', default=False, validator=<function validate_bool>)))*
+#### metadata *= RuleMetadata(name='missing-callable-docstring', group='presence', description='Missing public callable docstring.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.FUNCTION: 'function'>, <TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=False, requires_signature=False, option_schema=(RuleOptionDescriptor(key='include_test_functions', default=False, validator=<function validate_bool>), RuleOptionDescriptor(key='include_private_helpers', default=False, validator=<function validate_bool>)))*
 
 <a id="glossa.domain.rules.presence.MissingCallableDocstring.evaluate"></a>
 
@@ -164,7 +164,7 @@ Missing Parameters section for documentable parameters.
 
 <a id="glossa.domain.rules.presence.MissingParametersSection.metadata"></a>
 
-#### metadata *= RuleMetadata(name='missing-parameters-section', group='presence', description='Missing Parameters section for documentable parameters.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.FUNCTION: 'function'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=(RuleOptionDescriptor(key='include_test_functions', default=False, validator=<function validate_bool>), RuleOptionDescriptor(key='include_non_public_helpers', default=False, validator=<function validate_bool>)))*
+#### metadata *= RuleMetadata(name='missing-parameters-section', group='presence', description='Missing Parameters section for documentable parameters.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.FUNCTION: 'function'>, <TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=(RuleOptionDescriptor(key='include_test_functions', default=False, validator=<function validate_bool>), RuleOptionDescriptor(key='include_non_public_helpers', default=False, validator=<function validate_bool>)))*
 
 <a id="glossa.domain.rules.presence.MissingParametersSection.evaluate"></a>
 
@@ -268,7 +268,7 @@ Missing deprecation directive for deprecated public API.
 
 <a id="glossa.domain.rules.presence.MissingDeprecationDirective.metadata"></a>
 
-#### metadata *= RuleMetadata(name='missing-deprecation-directive', group='presence', description='Missing deprecation directive for deprecated public API.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='missing-deprecation-directive', group='presence', description='Missing deprecation directive for deprecated public API.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.presence.MissingDeprecationDirective.evaluate"></a>
 
@@ -294,7 +294,7 @@ Summary line is not imperative where imperative voice is required.
 
 <a id="glossa.domain.rules.prose.NonImperativeSummary.metadata"></a>
 
-#### metadata *= RuleMetadata(name='non-imperative-summary', group='prose', description='Summary line is not imperative where imperative voice is required.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=(RuleOptionDescriptor(key='include_test_functions', default=False, validator=<function validate_bool>), RuleOptionDescriptor(key='include_non_public_helpers', default=False, validator=<function validate_bool>), RuleOptionDescriptor(key='property_requires_imperative_summary', default=False, validator=<function validate_bool>)))*
+#### metadata *= RuleMetadata(name='non-imperative-summary', group='prose', description='Summary line is not imperative where imperative voice is required.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.FUNCTION: 'function'>, <TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=(RuleOptionDescriptor(key='include_test_functions', default=False, validator=<function validate_bool>), RuleOptionDescriptor(key='include_non_public_helpers', default=False, validator=<function validate_bool>), RuleOptionDescriptor(key='property_requires_imperative_summary', default=False, validator=<function validate_bool>)))*
 
 <a id="glossa.domain.rules.prose.NonImperativeSummary.evaluate"></a>
 
@@ -314,7 +314,7 @@ Summary line missing terminal period.
 
 <a id="glossa.domain.rules.prose.MissingPeriod.metadata"></a>
 
-#### metadata *= RuleMetadata(name='missing-period', group='prose', description='Summary line missing terminal period.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='missing-period', group='prose', description='Summary line missing terminal period.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.prose.MissingPeriod.evaluate"></a>
 
@@ -332,7 +332,7 @@ Missing blank line after summary when body follows.
 
 <a id="glossa.domain.rules.prose.MissingBlankAfterSummary.metadata"></a>
 
-#### metadata *= RuleMetadata(name='missing-blank-after-summary', group='prose', description='Missing blank line after summary when body follows.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='missing-blank-after-summary', group='prose', description='Missing blank line after summary when body follows.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.prose.MissingBlankAfterSummary.evaluate"></a>
 
@@ -350,7 +350,7 @@ First-person voice in docstring.
 
 <a id="glossa.domain.rules.prose.FirstPersonVoice.metadata"></a>
 
-#### metadata *= RuleMetadata(name='first-person-voice', group='prose', description='First-person voice in docstring.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='first-person-voice', group='prose', description='First-person voice in docstring.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.prose.FirstPersonVoice.evaluate"></a>
 
@@ -368,7 +368,7 @@ Second-person voice in docstring.
 
 <a id="glossa.domain.rules.prose.SecondPersonVoice.metadata"></a>
 
-#### metadata *= RuleMetadata(name='second-person-voice', group='prose', description='Second-person voice in docstring.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='second-person-voice', group='prose', description='Second-person voice in docstring.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.prose.SecondPersonVoice.evaluate"></a>
 
@@ -386,7 +386,7 @@ Markdown syntax where RST is required.
 
 <a id="glossa.domain.rules.prose.MarkdownInDocstring.metadata"></a>
 
-#### metadata *= RuleMetadata(name='markdown-in-docstring', group='prose', description='Markdown syntax where RST is required.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='markdown-in-docstring', group='prose', description='Markdown syntax where RST is required.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.prose.MarkdownInDocstring.evaluate"></a>
 
@@ -412,7 +412,7 @@ Section underline is malformed.
 
 <a id="glossa.domain.rules.structure.MalformedUnderline.metadata"></a>
 
-#### metadata *= RuleMetadata(name='malformed-underline', group='structure', description='Section underline is malformed', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='malformed-underline', group='structure', description='Section underline is malformed', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.structure.MalformedUnderline.evaluate"></a>
 
@@ -430,7 +430,7 @@ Section order violates NumPy policy.
 
 <a id="glossa.domain.rules.structure.SectionOrder.metadata"></a>
 
-#### metadata *= RuleMetadata(name='section-order', group='structure', description='Section order violates NumPy policy', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='section-order', group='structure', description='Section order violates NumPy policy', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.structure.SectionOrder.evaluate"></a>
 
@@ -450,7 +450,7 @@ Undocumented parameter present in signature.
 
 <a id="glossa.domain.rules.structure.UndocumentedParameter.metadata"></a>
 
-#### metadata *= RuleMetadata(name='undocumented-parameter', group='structure', description='Undocumented parameter present in signature', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.FUNCTION: 'function'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='undocumented-parameter', group='structure', description='Undocumented parameter present in signature', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.FUNCTION: 'function'>, <TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.structure.UndocumentedParameter.evaluate"></a>
 
@@ -470,7 +470,7 @@ Extraneous parameter appears in docstring.
 
 <a id="glossa.domain.rules.structure.ExtraneousParameter.metadata"></a>
 
-#### metadata *= RuleMetadata(name='extraneous-parameter', group='structure', description='Extraneous parameter appears in docstring', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.FUNCTION: 'function'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='extraneous-parameter', group='structure', description='Extraneous parameter appears in docstring', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.FUNCTION: 'function'>, <TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.structure.ExtraneousParameter.evaluate"></a>
 
@@ -488,7 +488,7 @@ Deprecation directive is malformed or misplaced.
 
 <a id="glossa.domain.rules.structure.MalformedDeprecation.metadata"></a>
 
-#### metadata *= RuleMetadata(name='malformed-deprecation', group='structure', description='Deprecation directive is malformed or misplaced', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='malformed-deprecation', group='structure', description='Deprecation directive is malformed or misplaced', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.structure.MalformedDeprecation.evaluate"></a>
 
@@ -508,7 +508,7 @@ RST directive used where a NumPy section exists.
 
 <a id="glossa.domain.rules.structure.RstDirectiveInsteadOfSection.metadata"></a>
 
-#### metadata *= RuleMetadata(name='rst-directive-instead-of-section', group='structure', description='RST directive used where a NumPy section exists', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='rst-directive-instead-of-section', group='structure', description='RST directive used where a NumPy section exists', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.structure.RstDirectiveInsteadOfSection.evaluate"></a>
 
@@ -554,7 +554,7 @@ Parameter type missing from docstring.
 
 <a id="glossa.domain.rules.typed_entries.MissingParamType.metadata"></a>
 
-#### metadata *= RuleMetadata(name='missing-param-type', group='typed-entries', description='Parameter type missing from docstring', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.FUNCTION: 'function'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='missing-param-type', group='typed-entries', description='Parameter type missing from docstring', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.FUNCTION: 'function'>, <TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.typed_entries.MissingParamType.evaluate"></a>
 
@@ -572,7 +572,7 @@ Parameter type mismatches annotation.
 
 <a id="glossa.domain.rules.typed_entries.ParamTypeMismatch.metadata"></a>
 
-#### metadata *= RuleMetadata(name='param-type-mismatch', group='typed-entries', description='Parameter type mismatches annotation', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.FUNCTION: 'function'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='param-type-mismatch', group='typed-entries', description='Parameter type mismatches annotation', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.FUNCTION: 'function'>, <TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.typed_entries.ParamTypeMismatch.evaluate"></a>
 
@@ -590,7 +590,7 @@ Return type missing from docstring.
 
 <a id="glossa.domain.rules.typed_entries.MissingReturnType.metadata"></a>
 
-#### metadata *= RuleMetadata(name='missing-return-type', group='typed-entries', description='Return type missing from docstring', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='missing-return-type', group='typed-entries', description='Return type missing from docstring', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.FUNCTION: 'function'>, <TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.typed_entries.MissingReturnType.evaluate"></a>
 
@@ -608,7 +608,7 @@ Return type mismatches annotation.
 
 <a id="glossa.domain.rules.typed_entries.ReturnTypeMismatch.metadata"></a>
 
-#### metadata *= RuleMetadata(name='return-type-mismatch', group='typed-entries', description='Return type mismatches annotation', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='return-type-mismatch', group='typed-entries', description='Return type mismatches annotation', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.FUNCTION: 'function'>, <TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.typed_entries.ReturnTypeMismatch.evaluate"></a>
 
@@ -626,7 +626,7 @@ Yield type missing or mismatched.
 
 <a id="glossa.domain.rules.typed_entries.YieldTypeMismatch.metadata"></a>
 
-#### metadata *= RuleMetadata(name='yield-type-mismatch', group='typed-entries', description='Yield type missing or mismatched', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='yield-type-mismatch', group='typed-entries', description='Yield type missing or mismatched', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.FUNCTION: 'function'>, <TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.typed_entries.YieldTypeMismatch.evaluate"></a>
 
@@ -672,7 +672,7 @@ Fires when a docstring exists but its body is empty or whitespace-only.
 
 <a id="glossa.domain.rules.anti_patterns.EmptyDocstring.metadata"></a>
 
-#### metadata *= RuleMetadata(name='empty-docstring', group='anti-patterns', description='Empty docstring body.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=False, requires_docstring=False, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='empty-docstring', group='anti-patterns', description='Empty docstring body.', default_severity=<Severity.WARNING: 'warning'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=False, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.anti_patterns.EmptyDocstring.evaluate"></a>
 
@@ -710,7 +710,7 @@ Fires when a void callable has a Returns section listing only None.
 
 <a id="glossa.domain.rules.anti_patterns.RedundantReturnsNone.metadata"></a>
 
-#### metadata *= RuleMetadata(name='redundant-returns-none', group='anti-patterns', description='Redundant Returns None section for a function that does not return a value.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='redundant-returns-none', group='anti-patterns', description='Redundant Returns None section for a function that does not return a value.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.FUNCTION: 'function'>, <TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>}), fixable=True, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.anti_patterns.RedundantReturnsNone.evaluate"></a>
 
@@ -730,7 +730,7 @@ Fires when prose contains a RST `.. note::` or `.. warning::` directive.
 
 <a id="glossa.domain.rules.anti_patterns.RstNoteWarningDirective.metadata"></a>
 
-#### metadata *= RuleMetadata(name='rst-note-warning-directive', group='anti-patterns', description='Prose uses a RST note/warning directive; use a NumPy-style section instead.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.PROPERTY: 'property'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.CLASS: 'class'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
+#### metadata *= RuleMetadata(name='rst-note-warning-directive', group='anti-patterns', description='Prose uses a RST note/warning directive; use a NumPy-style section instead.', default_severity=<Severity.CONVENTION: 'convention'>, applies_to=frozenset({<TargetKind.METHOD: 'method'>, <TargetKind.CLASS: 'class'>, <TargetKind.MODULE: 'module'>, <TargetKind.FUNCTION: 'function'>, <TargetKind.PROPERTY: 'property'>}), fixable=False, requires_docstring=True, requires_signature=False, option_schema=())*
 
 <a id="glossa.domain.rules.anti_patterns.RstNoteWarningDirective.evaluate"></a>
 
