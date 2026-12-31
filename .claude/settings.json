@@ -1,7 +1,6 @@
 {
   "permissions": {
     "allow": [
-      "Read(//Users/eresther/Documents/work/techne/tutorials/programming/examples/**)",
       "Bash(wc:*)"
     ]
   }
